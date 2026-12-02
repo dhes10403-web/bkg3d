@@ -32,7 +32,19 @@
   function get(url,type){ return fetch(url,{cache:type==='nocache'?'no-cache':'default'}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status+' '+url); return type==='json'||type==='nocache'?r.json():r.text(); }); }
   if(!window.fetch||!window.Promise){ fail('瀏覽器太舊，請更新 Chrome、Safari 或 Edge'); return; }
 
-  get(base+'manifest.json','nocache').catch(function(e){ fail('找不到 manifest.json',e.message); throw e; }).then(function(M){
+  /* 從 jsDelivr 載入 GitHub 倉庫時：先問 GitHub 最新的版本編號，直接讀那一版（jsDelivr 對固定版本不快取舊檔），
+     這樣推上新版後玩家馬上拿到，不用等 CDN 快取過期。問不到就改讀 raw.githubusercontent（約 5 分鐘快取）。 */
+  var gh=/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^\/]+)\/([^\/@]+)@([^\/]+)\/(.*)$/.exec(base);
+  var ready=Promise.resolve();
+  if(gh&&!ph.getAttribute('data-base')){
+    var path=gh[4];
+    ready=fetch('https://api.github.com/repos/'+gh[1]+'/'+gh[2]+'/commits/'+gh[3],{headers:{Accept:'application/vnd.github.sha'},cache:'no-cache'})
+      .then(function(r){ if(!r.ok) throw new Error('api '+r.status); return r.text(); })
+      .then(function(sha){ sha=String(sha).trim(); if(!/^[0-9a-f]{40}$/.test(sha)) throw new Error('sha'); base='https://cdn.jsdelivr.net/gh/'+gh[1]+'/'+gh[2]+'@'+sha+'/'+path; })
+      .catch(function(){ base='https://raw.githubusercontent.com/'+gh[1]+'/'+gh[2]+'/'+gh[3]+'/'+path; });
+  }
+
+  ready.then(function(){ return get(base+'manifest.json','nocache'); }).catch(function(e){ fail('找不到 manifest.json',e.message); throw e; }).then(function(M){
     var v='?v='+encodeURIComponent(M.build||M.v||''), mods=M.mods||[], total=0, got=0, done=0;
     mods.forEach(function(m){ total+=m.size||1; });
     prog(5,'正在載入遊戲模組…（0 / '+mods.length+'）','');
