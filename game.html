@@ -1,0 +1,220 @@
+<!-- ===== 積木創作家 3D v2（Blogger 嵌入版）— 貼到 Blogger 文章的「HTML 檢視」即可 ===== -->
+<div id="bkg-root" data-gas="">
+  <div class="bkg-stage"></div>
+
+  <div class="bkg-top">
+    <div class="bkg-pill bkg-tools">
+      <button data-tool="pencil" title="鉛筆：放置積木 (1)"><span>✏️</span><em>放置</em></button>
+      <button data-tool="eraser" title="橡皮擦 (2)"><span>🧽</span><em>擦除</em></button>
+      <button data-tool="paint" title="油漆桶：上色／材質／取代顏色 (3)"><span>🪣</span><em>上色</em></button>
+      <button data-tool="picker" title="吸管：複製積木樣式 (4)"><span>💧</span><em>吸管</em></button>
+      <button data-tool="clone" title="複製積木或整棟作品 (5)"><span>📑</span><em>複製</em></button>
+      <button data-tool="move" title="移動 (6)"><span>✋</span><em>移動</em></button>
+      <button data-tool="rotate" title="旋轉 (7)"><span>🔄</span><em>旋轉</em></button>
+      <button data-tool="terrain" title="地形雕刻 (8)"><span>⛰️</span><em>地形</em></button>
+      <button data-tool="settings" title="設定：看板文字、電燈開關 (9)"><span>⚙️</span><em>設定</em></button>
+      <button data-tool="walk" title="角色操控 (0)"><span>🚶</span><em>角色</em></button>
+    </div>
+    <div class="bkg-pill bkg-acts">
+      <button data-act="rot" title="切換放置方向 (R)"><span>⟳</span><em>方向</em></button>
+      <button data-act="undo" title="復原 (Ctrl+Z)"><span>↶</span></button>
+      <button data-act="redo" title="重做 (Ctrl+Y)"><span>↷</span></button>
+      <button data-act="full" title="全螢幕"><span>⤢</span></button>
+      <button data-act="menu" title="選單"><span>☰</span></button>
+    </div>
+  </div>
+  <div class="bkg-opts"></div>
+
+  <div class="bkg-count">積木 0</div>
+
+  <div class="bkg-bottom">
+    <div class="bkg-row bkg-tabrow">
+      <div class="bkg-tabs"></div>
+      <button class="bkg-fold" title="收合／展開">▾</button>
+    </div>
+    <div class="bkg-panelbody">
+      <div class="bkg-strip"></div>
+      <div class="bkg-row bkg-colorrow">
+        <div class="bkg-texs"></div>
+        <div class="bkg-swatches"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="bkg-walkui">
+    <div class="bkg-joy"><div class="bkg-knob"></div></div>
+    <button class="bkg-jump">跳</button>
+    <button class="bkg-runbtn" title="跑步模式（Shift／把搖桿推到底）">🏃</button>
+    <button class="bkg-divebtn" title="下潛（Shift）">⬇</button>
+    <div class="bkg-o2"></div>
+    <button class="bkg-enter">🚗 駕駛 (E)</button>
+    <button class="bkg-exitwalk">✖ 離開角色模式</button>
+    <div class="bkg-weap"></div>
+    <button class="bkg-fire" title="開火 (X／點畫面)">🎯</button>
+    <button class="bkg-aimbtn" title="瞄準 (C)">🔭</button><button class="bkg-gunbtn" title="換槍 (G)">🔁 手槍</button><div class="bkg-cross"><i></i></div><div class="bkg-scope"></div>
+  </div>
+  <div class="bkg-drivehud">
+    <div class="bkg-speed"><b>0</b><small>km/h</small><i></i><div class="bkg-vhp"><i></i></div></div>
+    <div class="bkg-dbtns">
+      <button class="bkg-up">▲</button>
+      <button class="bkg-down">▼</button>
+      <button class="bkg-equipbtn" title="交維設備控制 (G)">🚧</button>
+      <button class="bkg-repair" title="修理">🔧</button>
+      <button class="bkg-horn">📯</button>
+      <button class="bkg-lightbtn" title="車燈開關 (L)">💡</button>
+      <button class="bkg-switch" title="換到附近另一台車">🔁</button>
+      <button class="bkg-savecar" title="把這台車存進作品集">⭐</button>
+      <button class="bkg-exitcar">下車 (E)</button>
+    </div>
+    <div class="bkg-work" style="display:none"></div>
+  </div>
+  <div class="bkg-flash"></div>
+  <div class="bkg-photobar"><button data-p="shot">📸 拍照</button><button data-p="rec">🎥 錄影</button><button data-p="slow">🐢 慢動作</button><button data-p="exit">✖ 離開</button><span class="bkg-rect">● REC</span></div>
+  <div class="bkg-mission"><b class="bkg-misname"></b><span class="bkg-misinfo"></span><button class="bkg-misabort">✖</button></div>
+  <div class="bkg-overlay bkg-vtalk"><div class="bkg-card bkg-left bkg-eqcard"><div class="bkg-invhead"><b>村民</b><button class="bkg-vtclose">✖</button></div><div class="bkg-vtbody"></div></div></div>
+  <button class="bkg-talkbtn"></button>
+  <div class="bkg-current"></div><div class="bkg-season"></div><div class="bkg-disaster"></div>
+  <div class="bkg-fishbar"><b>🎣 收線！</b><div class="bkg-fishtrack"><i class="bkg-fishzone"></i><i class="bkg-fishmk"></i></div><span class="bkg-fishinfo"></span><button class="bkg-fishbtn">🎣 收線</button></div>
+  <div class="bkg-carvehud"><b>🔨 雕刻</b><button data-cv="cut">⛏️ 削除</button><button data-cv="add">🧱 補回</button><button data-cv="b1">筆刷 1</button><button data-cv="b2">筆刷 2</button><button data-cv="b3">筆刷 3</button><button data-cv="off">✖</button></div>
+  <button class="bkg-jobact"></button>
+  <button class="bkg-carpill">💼 職業</button>
+  <div class="bkg-jobhud"><b class="bkg-jobname"></b><span class="bkg-jobinfo"></span><button class="bkg-jobabort">✖</button></div>
+  <div class="bkg-overlay bkg-career"><div class="bkg-card bkg-left bkg-eqcard"><div class="bkg-invhead"><b>💼 職業生涯</b><span class="bkg-carmoney"></span><button class="bkg-carclose">✖</button></div><div class="bkg-cartabs"><button data-ct="job">👔 職業</button><button data-ct="task">📋 接案</button><button data-ct="shop">🛒 商店</button><button data-ct="daily">📅 每日</button><button data-ct="save">💾 存檔碼</button></div><div class="bkg-carbody"></div></div></div>
+  <div class="bkg-overlay bkg-cpr"><div class="bkg-card bkg-cprcard"><b>💓 CPR 心肺復甦</b><p class="bkg-cprinfo"></p><button class="bkg-cprbtn">💓</button></div></div>
+  <div class="bkg-overlay bkg-missions"><div class="bkg-card bkg-left bkg-eqcard"><div class="bkg-invhead"><b>🎯 任務模式</b><button class="bkg-misclose">✖</button></div><div class="bkg-misbody"></div></div></div>
+
+  <div class="bkg-shud">
+    <div class="bkg-stats"><div class="bkg-arm"></div><div class="bkg-hearts"></div><div class="bkg-food"></div></div>
+    <div class="bkg-pill bkg-sacts">
+      <button data-act="inv" title="背包與合成 (I)"><span>🎒</span><em>背包</em></button>
+      <button data-act="view" title="切換視角 (V)"><span>👁</span><em>視角</em></button>
+      <button data-act="sprint" class="bkg-sprintbtn" title="衝刺"><span>💨</span><em>衝刺</em></button>
+      <button data-act="full" title="全螢幕"><span>⤢</span></button>
+      <button data-act="menu" title="選單"><span>☰</span></button>
+    </div>
+    <div class="bkg-clock"></div>
+    <div class="bkg-tut"><b></b><span></span><button class="bkg-tutx" title="略過教學">✖</button></div>
+    <div class="bkg-cross">+</div>
+    <div class="bkg-breakbar"><i></i></div>
+    <div class="bkg-hotbar"></div>
+    <div class="bkg-mact"><button class="bkg-mine">⛏</button><button class="bkg-use">✋</button></div>
+    <div class="bkg-lockhint">點一下畫面開始操作（滑鼠控制視角，Esc 放開）</div>
+  </div>
+  <div class="bkg-hurt"></div>
+  <div class="bkg-mm"><canvas width="48" height="48"></canvas><div class="bkg-coord"></div></div>
+  <div class="bkg-achpop"></div>
+
+  <div class="bkg-menu">
+    <h4>遊戲模式</h4>
+    <div class="bkg-grid2 bkg-modes">
+      <button data-mode="creative">🏗 沙盒無限建造模式</button>
+      <button data-mode="survival">⛏ 生存模式</button>
+    </div>
+    <div class="bkg-grid2"><button data-act="career">💼 職業生涯</button><button data-act="war">⚔️ 戰爭</button><button data-act="disaster">🌋 天災</button><button data-act="struct">🏗️ 結構物理：開</button><button data-act="tspd">⏱ 時間流速：慢（16 分鐘一天）</button><button data-act="cloud">☁️ 雲端存檔</button><button data-act="stk">🖼 貼紙與文字</button><button data-act="lt2">💡 燈光控制</button><button data-act="comp">🏭 公司經營</button><button data-act="uiz">🖥 介面大小：自動</button><button data-act="phone">📱 手機</button><button data-act="season">🍂 季節：自動</button><button data-act="carve">🔨 雕刻</button><button data-act="fx">🌗 光影：中</button><button data-act="blood">🩸 流血：開</button><button data-act="city">🏙 前往城市</button><button data-act="summon">🧑 召喚村民</button><button data-act="mission">🎯 任務模式</button><button data-act="weather">🌦 天氣：☀️ 晴天</button><button data-act="photo">📷 拍照／錄影模式</button><button data-act="traffic">🚗 AI 車流：開</button><button data-act="accid">🚨 事故事件：開</button><button data-act="layout">🚧 一鍵交維佈設</button><button data-act="clrgal">🗑 清除我的作品</button></div>
+    <div class="bkg-cre">
+    <h4>作品集（放進目前的世界，不會清除）</h4>
+    <button class="bkg-big bkg-galbtn" data-act="gallery">🗂 開啟作品集：貨車、砂石車、交維車、建築…</button>
+    <h4>天空</h4>
+    <div class="bkg-grid4 bkg-themes">
+      <button data-theme="0">☀️ 白天</button>
+      <button data-theme="1">🌇 黃昏</button>
+      <button data-theme="2">🌙 夜晚</button>
+      <button data-theme="3">❄️ 陰天</button>
+    </div>
+    <div class="bkg-grid2" style="margin-top:6px">
+      <button data-act="cycle">🕒 日夜循環：關</button>
+      <button data-act="fly">🕊 角色飛行：關</button>
+    </div>
+    </div>
+    <h4>畫面</h4>
+    <div class="bkg-grid2">
+      <button data-act="quality">✨ 畫質：高</button>
+      <button data-act="dist">🔭 視野：中</button>
+      <button data-act="view">👁 視角：第一人稱</button>
+      <button data-act="sound">🔊 音效：開</button>
+      <button data-act="sens">🖱 靈敏度：中</button>
+      <button data-act="fov">🔍 視野角度：75°</button>
+      <button data-act="auto">⚡ 自動效能：開</button>
+      <button data-act="vibe">📳 震動：開</button>
+      <button data-act="phys">💥 物理強度：標準</button>
+    </div>
+    <h4>角色外觀</h4>
+    <div class="bkg-grid4 bkg-styles"></div>
+    <h4>地點標記</h4>
+    <div class="bkg-grid2"><button data-act="mark">📍 標記目前位置</button><button data-act="minimap">🗺 小地圖：開</button></div>
+    <div class="bkg-mklist"></div>
+    <h4>分享</h4>
+    <div class="bkg-grid2"><button data-act="sharestamp">📑 作品分享碼</button><button data-act="shareworld">🌍 世界分享碼</button><button data-act="paste">📥 貼上分享碼</button><button data-act="ach">🏆 成就</button></div>
+    <h4>存檔（整個世界）</h4>
+    <div class="bkg-slots"></div>
+    <h4>世界</h4>
+    <div class="bkg-grid2">
+      <button data-act="export">⬇ 匯出世界</button>
+      <button data-act="import">⬆ 匯入世界</button>
+      <button data-act="shot">📷 截圖</button>
+      <button data-act="newworld">🌍 建立新世界</button>
+      <button data-act="home">🏠 回到出生點</button>
+      <button data-act="help">❓ 操作說明</button>
+    </div>
+  </div>
+
+  <div class="bkg-overlay bkg-start">
+    <div class="bkg-card">
+      <div class="bkg-logo">🧱</div>
+      <h2>積木創作家 3D</h2>
+      <p>無限大的積木世界：自由建造、開車探險，或在生存模式裡採集、合成、熬過黑夜。</p>
+      <div class="bkg-grid2 bkg-modepick">
+        <button class="bkg-big" data-start="creative">🏗 沙盒無限建造模式<small>無限積木・自由建造・沒有限制</small></button>
+        <button class="bkg-big bkg-big2" data-start="survival">⛏ 生存模式<small>採集、合成、生存</small></button>
+      </div>
+      <button class="bkg-resume" data-start="resume">↺ 繼續上次的世界</button>
+      <button class="bkg-resume bkg-fsbtn" data-act="full">⤢ 全螢幕遊玩（手機建議橫向）</button>
+      <p class="bkg-small">新世界會隨機產生地形；「繼續」會載入這台裝置上自動儲存的世界</p>
+    </div>
+  </div>
+
+  <div class="bkg-overlay bkg-inv">
+    <div class="bkg-card bkg-invcard">
+      <div class="bkg-invhead"><b>背包</b><span class="bkg-station"></span><button class="bkg-invclose">✖</button></div>
+      <div class="bkg-invbody">
+        <div class="bkg-invleft">
+          <div class="bkg-chestgrid"></div>
+          <div class="bkg-invrow"><div class="bkg-armorcol"><div class="bkg-armor"></div><div class="bkg-armorpts"></div></div><div class="bkg-invgrid"></div></div>
+          <div class="bkg-invtip"></div><button class="bkg-dropbtn">🗑 丟出選取的物品</button>
+        </div>
+        <div class="bkg-craftwrap"><div class="bkg-ctabs"></div><div class="bkg-craft"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="bkg-overlay bkg-dead"><div class="bkg-card"><h2>你倒下了</h2><p>背包裡的物品都還在。</p><button class="bkg-big" data-act="respawn">重生</button></div></div>
+
+  <div class="bkg-overlay bkg-help">
+    <div class="bkg-card bkg-left">
+      <h3>操作說明</h3>
+      <p><b>世界</b>：沒有邊界，走多遠地形就產生到多遠。有平原、森林、沙漠、雪地、海洋、山脈和地下洞穴。每格地形方塊是一顆 2×2 的大積木。</p>
+      <p><b>生存模式（電腦）</b>：點一下畫面鎖定滑鼠；移動滑鼠＝看；WASD 移動；空白鍵跳（碰到一格高會自動跳）；Shift 衝刺；按住左鍵＝挖掘／攻擊；右鍵＝放置、吃東西、使用工作台／熔爐／床；1–9 或滾輪＝選快捷欄；I＝背包與合成；V＝切換視角；Q＝丟出物品；Esc 放開滑鼠。</p>
+      <p><b>生存模式（手機）</b>：左下搖桿移動；滑動畫面看四周；點一下＝放置／使用／攻擊；按住不放＝挖掘；🎒 背包合成。</p>
+      <p><b>裝備與合成</b>：背包裡有 80 多種配方，可以用分頁篩選。可以做木、石、鐵、水晶四種等級的工具，弓箭，布／金／鐵／水晶盔甲（頭盔、胸甲、護腿、靴子），彩色羊毛、金屬塊、南瓜燈等方塊，桌椅、電視、鋼琴等家具，還有可以直接開的汽車、小船、直升機。盔甲放進「頭／身／腿／腳」欄位，或在快捷欄選取後按右鍵／✋ 穿上。箱子可以存放 27 格物品；在背包裡點兩下物品可以快速移動。</p>
+      <p><b>生存要點</b>：先砍樹拿原木 → 做木板、木棍、工作台 → 木鎬挖石頭 → 石製工具 → 找煤和鐵礦，用熔爐煉鐵。晚上不會有怪物，可以安心探險；城市裡的村民有各自的職業，可以交易、治療、修車。飢餓值低時吃東西，床可以設定重生點並跳過夜晚。</p>
+      <p><b>沙盒無限建造模式</b>：原本所有建造工具都在，「方塊」分類可以放地形方塊；橡皮擦可以直接移除方塊；⛰️ 地形工具可以堆高、挖低、整平。進入角色模式後按 F 可以飛行（空白鍵上升、Shift 下降）。</p>
+      <p><b>電燈</b>：「載具」分類有燈泡、探照燈、警示燈條、霓虹燈條（跟著積木顏色變色）、車頭燈、車尾燈，可以放在車上或任何地方。沙盒無限建造模式用 ⚙️ 設定工具點一下開關；生存模式空手（或拿工具）對著燈按右鍵／點一下開關；開車時按 L 或 💡 一次開關整台車的燈。車頭燈和探照燈會照出光束，晚上很好用。生存模式在工作台「電器」分頁合成。</p>
+      <p><b>農耕</b>：打草有機會掉小麥種子；用鋤頭（工作台）對著草地或泥土翻成耕地，再種下種子或胡蘿蔔，約 2～3 分鐘成熟。成熟的小麥可做麵包，4 個小麥也能做成羊毛。</p>
+      <p><b>地圖與分享</b>：右上角小地圖（白色箭頭是你，紅點是標記，粉紅點是重生點，藍點是載具）。選單可以標記地點並導航；「作品分享碼」可以把複製工具選到的建築變成一段代碼，貼到部落格讓讀者載入；也能分享整個世界。</p>
+      <p><b>建造</b>：放置和擦除工具可以選「連續拖曳」，按住拖過去就一路放下或擦除（這時旋轉視角改用右鍵或雙指）。</p>
+      <p><b>交通維持設備（交通分類）</b>：參考公路養護的交維車做了排式閃爆警示燈、黃色旋轉警示燈、LED 標誌顯示板（可顯示字幕：分頁、跑馬燈、閃爍）、LED 警示箭頭（向左、向右、雙向、序列、警示）、油壓升降（看板從車頂折起升高）、緩撞車防撞墊（油壓展開）、電動旗手、活動拒馬、橙色旗幟、施工標誌。沙盒無限建造模式用 ⚙️ 點設備、生存模式對設備按右鍵，會開啟控制面板；開車時按 G 或 🚧 控制整台車。選單範本有「交維車隊」，生存模式可在工作台「交通」分頁合成交維緩撞車與 LED 預警車。</p>
+      <p><b>作品集</b>：選單的「🗂 作品集」有貨車、砂石車（車斗可傾卸）、混凝土車（攪拌筒會轉）、吊車、挖土機、救護車、警車、交維緩撞車、LED 預警車、工作車，以及房子、城堡、公園等場景。點選後在地面點一下就會加入目前的世界，不會清除原本的作品，可以連續放好幾台。車輛都能駕駛；砂石車、吊車、挖土機開車時按 G（或用 ⚙️ 點它）可以操作油壓。</p>
+      <p><b>載具</b>：駕駛座＋引擎＋輪子／馬達／旋翼組成，走到駕駛座旁按 E 上車。</p>
+      <button class="bkg-big" data-act="closehelp">知道了</button>
+    </div>
+  </div>
+
+  <div class="bkg-overlay bkg-ask"><div class="bkg-card"><p class="bkg-askmsg"></p><input class="bkg-askin" maxlength="40"><div class="bkg-grid2"><button class="bkg-no">取消</button><button class="bkg-yes">確定</button></div></div></div>
+  <div class="bkg-overlay bkg-codebox"><div class="bkg-card bkg-left"><h3></h3><p class="bkg-cbinfo"></p><textarea spellcheck="false"></textarea><div class="bkg-grid2"><button class="bkg-cbclose">關閉</button><button class="bkg-cbcopy">📋 複製</button><button class="bkg-cbload">📥 載入</button></div></div></div>
+  <div class="bkg-overlay bkg-achpanel"><div class="bkg-card bkg-left"><h3>🏆 成就</h3><div class="bkg-achlist"></div><button class="bkg-big bkg-achclose">關閉</button></div></div>
+  <div class="bkg-overlay bkg-trade"><div class="bkg-card bkg-left bkg-eqcard"><div class="bkg-invhead"><b>🏪 積木商店</b><span class="bkg-tcoin"></span><button class="bkg-tclose">✖</button></div><div class="bkg-tbody"></div></div></div>
+  <div class="bkg-overlay bkg-equip"><div class="bkg-card bkg-left bkg-eqcard"><div class="bkg-invhead"><b class="bkg-eqtitle"></b><span></span><button class="bkg-eqclose">✖</button></div><div class="bkg-eqbody"></div></div></div>
+  <div class="bkg-overlay bkg-gallery"><div class="bkg-card bkg-left bkg-galcardw"><div class="bkg-invhead"><b>🗂 作品集</b><span>點一個作品，再點地面就會加入目前的世界（可連續放置多個，原本的東西都會保留）</span><button class="bkg-galclose">✖</button></div><div class="bkg-galbody"></div></div></div>
+  <div class="bkg-toast"></div>
+  <div class="bkg-perf"></div>
+  <input type="file" class="bkg-file" accept=".json,application/json" style="display:none">
+</div>
