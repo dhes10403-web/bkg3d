@@ -110,11 +110,17 @@ setInterval(function(){ try{ if(typeof inv!=='undefined'&&gameOn()) coinMerge43(
    後端用 Firebase Realtime Database（免費方案就夠），只用 REST＋串流，不需要額外套件。
    資料位置：pub/<伺服器>（公共）、priv/<雜湊>（私人，雜湊由名稱＋密碼算出，不知道密碼就找不到）、plist（私人伺服器名稱清單）。
    每個伺服器底下：meta 設定、v 方塊、p 積木、s 貼紙、pl 玩家位置、on 在線時間、ev 事件（對戰、聊天）。 */
-var FB43_DEFAULT='';
+var FB43_DEFAULT='', FB43_DB='bkg3d-95363-default-rtdb';
+var FB43_CANDS=['https://'+FB43_DB+'.asia-southeast1.firebasedatabase.app','https://'+FB43_DB+'.firebaseio.com','https://'+FB43_DB+'.europe-west1.firebasedatabase.app'];
 var OL={on:false,url:'',base:'',name:'',es:null,uid:'',V:new Map(),P:new Map(),S:new Map(),seen:{},evMine:[],ready:false,off:0,q:{},qn:0,busy:false,fail:0,poseT:0,onT:0,lastPose:'',meta:null,priv:false,listC:{t:0,pub:null,plist:null},status:''};
 OL.url=olUrl43();
+/* 資料庫網址自動偵測：三個可能的區域都試一次，回應正常的那個就是 */
+function olResolve43(){ if(OL.url) return Promise.resolve(OL.url); if(OL.rp) return OL.rp; var ok=''; try{ ok=localStorage.getItem(LS+'fbok')||''; }catch(e){}
+  var L=ok?[ok].concat(FB43_CANDS.filter(function(u){ return u!==ok; })):FB43_CANDS.slice();
+  OL.rp=L.reduce(function(pr,u){ return pr.then(function(found){ if(found) return found; return fetch(u+'/pub/s1/meta.json').then(function(r){ return r.ok?u:''; }).catch(function(){ return ''; }); }); },Promise.resolve('')).then(function(u){ OL.rp=null; if(u){ OL.url=u; try{ localStorage.setItem(LS+'fbok',u); }catch(e){} } return u; });
+  return OL.rp; }
 var PUB43=[{id:'s1',n:'\uD83C\uDF0F 公共伺服器 1・自由建造',seed:20261201},{id:'s2',n:'\uD83C\uDFD9 公共伺服器 2・城市',seed:1337},{id:'s3',n:'\uD83C\uDFDD 公共伺服器 3・海島冒險',seed:4242}];
-function olUrl43(){ var u=(root.getAttribute('data-fb')||'').trim(); if(!u) try{ u=localStorage.getItem(LS+'fburl')||''; }catch(e){ bkgErr(e,'fburl'); } if(!u) u=FB43_DEFAULT; return u.replace(/\/+$/,''); }
+function olUrl43(){ var u=(root.getAttribute('data-fb')||'').trim(); if(!u) try{ u=localStorage.getItem(LS+'fburl')||''; }catch(e){ bkgErr(e,'fburl'); } if(!u) u=FB43_DEFAULT; if(!u&&OL&&OL.url) u=OL.url; return u.replace(/\/+$/,''); }
 function olUid43(){ var u=''; try{ u=localStorage.getItem(LS+'ouid')||''; if(!u){ u='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8); localStorage.setItem(LS+'ouid',u); } }catch(e){ u='u'+Math.random().toString(36).slice(2,10); } return u; }
 function fb43(method,path,val){ var o={method:method,headers:{'Content-Type':'application/json'}}; if(val!==undefined) o.body=JSON.stringify(val); return fetch(OL.url+'/'+path+'.json',o).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
 function fbGet43(path,url){ return fetch((url||OL.url)+'/'+path+'.json').then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
@@ -210,12 +216,12 @@ function olEnter43(base,meta,isPriv){ if(NET.peer){ toast('你已經在房間或
 function olLeave43(){ if(!OL.on) return; olFlush43(); if(OL.es){ try{ OL.es.close(); }catch(e){} OL.es=null; } OL.on=false; OL.ready=false; OL.V.clear(); OL.P.clear(); OL.S.clear(); }
 var _nl43=netLeave; netLeave=function(restore){ var was=OL.on; if(was){ olOut43({k:'bye'}); olFlush43(); } _nl43(restore); if(was) olLeave43(); };
 /* ---- 伺服器清單 ---- */
-function olPub43(p){ OL.url=olUrl43(); if(!OL.url){ toast('還沒設定線上伺服器'); return; } var base='pub/'+p.id; fbGet43(base+'/meta').then(function(m){ if(!m){ m={n:p.n,seed:p.seed,created:{'.sv':'timestamp'},pub:1}; return fb43('PUT',base+'/meta',m).then(function(){ m.seed=p.seed; return m; }); } return m; }).then(function(m){ m.n=p.n; olEnter43(base,m,false); }).catch(function(e){ toast('❌ 連不上線上伺服器：'+e.message); }); }
+function olPub43(p){ OL.url=olUrl43(); if(!OL.url){ olResolve43().then(function(u){ if(u) olPub43(p); else toast('❌ 連不上線上伺服器，請稍後再試'); }); return; } var base='pub/'+p.id; fbGet43(base+'/meta').then(function(m){ if(!m){ m={n:p.n,seed:p.seed,created:{'.sv':'timestamp'},pub:1}; return fb43('PUT',base+'/meta',m).then(function(){ m.seed=p.seed; return m; }); } return m; }).then(function(m){ m.n=p.n; olEnter43(base,m,false); }).catch(function(e){ toast('❌ 連不上線上伺服器：'+e.message); }); }
 function olCount43(base){ return fbGet43(base+'/on').then(function(o){ var n=0, now=Date.now(); for(var k in (o||{})) if(typeof o[k]==='number'&&Math.abs(now-o[k])<25000) n++; return n; }).catch(function(){ return -1; }); }
-function olList43(){ if(!OL.url) return; var now=Date.now(); if(now-OL.listC.t<12000&&OL.listC.pub) return; OL.listC.t=now; OL.listC.pub=OL.listC.pub||{};
+function olList43(){ if(!OL.url){ olResolve43().then(function(u){ if(u) netRender(); }); return; } var now=Date.now(); if(now-OL.listC.t<12000&&OL.listC.pub) return; OL.listC.t=now; OL.listC.pub=OL.listC.pub||{};
   PUB43.forEach(function(p){ olCount43('pub/'+p.id).then(function(n){ OL.listC.pub[p.id]=n; netRender(); }); });
   fbGet43('plist').then(function(o){ var L=[]; for(var k in (o||{})) if(o[k]&&o[k].n) L.push({id:k,n:o[k].n,ts:o[k].ts||0,by:o[k].by||''}); L.sort(function(a,b){ return b.ts-a.ts; }); OL.listC.plist=L.slice(0,30); netRender(); }).catch(function(){ OL.listC.plist=[]; }); }
-function olPrivKey43(name,pw){ OL.url=OL.url||olUrl43(); return sha43('bkg3d|'+String(name).trim()+'|'+pw).then(function(h){ return 'priv/'+h.slice(0,40); }); }
+function olPrivKey43(name,pw){ OL.url=OL.url||olUrl43(); if(!OL.url) return olResolve43().then(function(){ return olPrivKey43(name,pw); }); return sha43('bkg3d|'+String(name).trim()+'|'+pw).then(function(h){ return 'priv/'+h.slice(0,40); }); }
 function olPrivCreate43(){ askText('私人伺服器名稱（2～20 字）：','',function(n){ n=String(n||'').trim(); if(n.length<2) { if(n) toast('名稱太短'); return; } if(n.length>20) n=n.slice(0,20);
   askText('設定密碼（至少 4 個字，加入的人都要輸入）：','',function(pw){ pw=String(pw||''); if(pw.length<4){ if(pw) toast('密碼至少 4 個字'); return; }
     olPrivKey43(n,pw).then(function(base){ return fbGet43(base+'/meta').then(function(m){ if(m){ toast('這個名稱＋密碼的伺服器已經存在，直接進入'); m.n=n; olEnter43(base,m,true); return; }
@@ -233,7 +239,8 @@ var _nr43=netRender; netRender=function(){ OL.url=OL.url||olUrl43(); var b=NET.b
     return; }
   _nr43(); if(NET.peer) return; olList43();
   var d=document.createElement('div'); d.style.cssText='margin:0 0 12px;padding:10px;border-radius:12px;background:rgba(255,255,255,.07)';
-  if(!OL.url){ d.innerHTML='<b>\uD83C\uDF10 線上伺服器（永遠在線）</b><div style="font-size:12px;opacity:.75;margin:4px 0 6px">管理員還沒設定雲端資料庫，暫時只能用下面的房間代碼聯機。</div><button data-o43="setup" style="padding:6px 10px;border:0;border-radius:8px;background:#3a4466;color:#fff;cursor:pointer;font-size:12px">⚙ 設定伺服器網址（管理員）</button>'; }
+  if(!OL.url&&(FB43_DB||OL.rp)){ d.innerHTML='<b>\uD83C\uDF10 線上伺服器（永遠在線）</b><div style="font-size:12px;opacity:.75;margin:4px 0 6px">正在連線到雲端伺服器…（如果一直停在這裡，可能是網路擋住了 Firebase）</div>'; }
+  else if(!OL.url){ d.innerHTML='<b>\uD83C\uDF10 線上伺服器（永遠在線）</b><div style="font-size:12px;opacity:.75;margin:4px 0 6px">管理員還沒設定雲端資料庫，暫時只能用下面的房間代碼聯機。</div><button data-o43="setup" style="padding:6px 10px;border:0;border-radius:8px;background:#3a4466;color:#fff;cursor:pointer;font-size:12px">⚙ 設定伺服器網址（管理員）</button>'; }
   else { var C=OL.listC; d.innerHTML='<b>\uD83C\uDF10 公共伺服器（永遠在線・即時存檔）</b>'+PUB43.map(function(p){ var n=C.pub&&C.pub[p.id]; return '<div style="display:flex;align-items:center;gap:8px;margin-top:6px"><span style="flex:1">'+p.n+'<br><small style="opacity:.7">'+(n===undefined?'讀取中…':n<0?'連不上':'\uD83D\uDC65 '+n+' 人在線')+'</small></span><button data-o43="pub:'+p.id+'" style="padding:6px 12px;border:0;border-radius:8px;background:#ff4fd8;color:#fff;font-weight:bold;cursor:pointer">進入</button></div>'; }).join('')+
     '<div style="margin-top:12px"><b>\uD83D\uDD12 私人伺服器（要密碼）</b></div><div style="display:flex;gap:6px;margin-top:6px"><button data-o43="pnew" style="flex:1;padding:6px;border:0;border-radius:8px;background:#7a5cff;color:#fff;cursor:pointer">＋ 建立私人伺服器</button><button data-o43="pjoin" style="flex:1;padding:6px;border:0;border-radius:8px;background:#3a4466;color:#fff;cursor:pointer">輸入名稱加入</button></div>'+
     (C.plist&&C.plist.length?'<div style="max-height:130px;overflow:auto;margin-top:6px">'+C.plist.map(function(q){ return '<div style="display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px"><span style="flex:1">\uD83D\uDD12 '+escHTML(q.n)+(q.by?' <small style="opacity:.6">by '+escHTML(q.by)+'</small>':'')+'</span><button data-o43="pj:'+encodeURIComponent(q.n)+'" style="padding:4px 10px;border:0;border-radius:8px;background:#3a4466;color:#fff;cursor:pointer;font-size:12px">加入</button></div>'; }).join('')+'</div>':'')+
