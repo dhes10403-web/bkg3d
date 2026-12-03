@@ -105,6 +105,9 @@ var _vtF43=villTap; villTap=function(cx,cy){ if(!stkSel&&!stkDel&&(S.walking||S.
 /* 每幀更新 */
 var _wu43=workUpdate; workUpdate=function(dt){ _wu43(dt); try{ fallTick43(dt); hpbTick43(dt); pvpTick43(dt); }catch(e){ bkgErr(e,'v43 tick'); } };
 setInterval(function(){ try{ if(typeof inv!=='undefined'&&gameOn()) coinMerge43(); }catch(e){ bkgErr(e,'coinmerge'); } },2000);
+/* 版本標籤：開始畫面右下角顯示目前版本，方便確認有沒有更新 */
+(function(){ var v=root.getAttribute('data-bkg-mod'), d=document.createElement('div'); d.className='bkg-ver43'; d.textContent=v?('版本 '+v+'・線上自動更新'):'版本 v43・單一檔案版（不會自動更新）'; d.style.cssText='position:absolute;right:10px;bottom:8px;z-index:70;font:11px sans-serif;color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:2px 8px;border-radius:8px;pointer-events:none'; root.appendChild(d);
+  setInterval(function(){ var st=$('.bkg-start'); d.style.display=st&&st.style.display!=='none'?'block':'none'; },800); })();
 
 /* ================= v43 線上伺服器：永遠在線的公共伺服器＋要密碼的私人伺服器，所有改動即時存到雲端 =================
    後端用 Firebase Realtime Database（免費方案就夠），只用 REST＋串流，不需要額外套件。
