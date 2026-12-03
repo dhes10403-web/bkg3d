@@ -1,0 +1,16 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "pub": {
+      "$sid": { ".read": true, ".write": true }
+    },
+    "plist": {
+      ".read": true,
+      "$lid": { ".write": true, ".validate": "newData.child('n').isString() && newData.child('n').val().length <= 20" }
+    },
+    "priv": {
+      "$key": { ".read": true, ".write": true }
+    }
+  }
+}

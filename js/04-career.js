@@ -120,7 +120,6 @@ function endJob(ok,msg,q,extra){ var j=JOB; if(!j) return; JOB=null; clearJob(j)
   var xp=Math.round(j.d.xp*q*(1+hb)), stars=q>=1.2?3:q>=0.9?2:1, oldLv=lv;
   CAR.money+=money; CAR.jobs[j.career]=CAR.jobs[j.career]||{xp:0}; CAR.jobs[j.career].xp+=xp; CAR.stats.done=(CAR.stats.done||0)+1; if(stars===3) CAR.stats.stars3=(CAR.stats.stars3||0)+1; CAR.rep+=stars;
   if(SHIFT){ SHIFT.earned+=money; SHIFT.jobs++; } dailyProg('jobs',1); if(stars===3) dailyProg('star3',1); dailyProg('careers',j.career);
-  if(S.mode==='survival'&&money>=100){ var left=addItem('coin',Math.floor(money/100)); if(left) dropItem('coin',left,hero.pos.x,hero.pos.y+1,hero.pos.z); renderHotbar(); }
   carSave(); carHud(); snd('pick'); var nl=jobLv(j.career);
   toast('✅ '+j.d.n+' 完成！'+'★★★'.slice(0,stars)+'☆☆☆'.slice(0,3-stars)+'　+'+fmtB(money)+'　+'+xp+' 經驗'+(msg?'　'+msg:''));
   if(nl>oldLv) setTimeout(function(){ choice('\uD83C\uDF89 升級！',CAREERS[j.career].e+' '+CAREERS[j.career].n+' 升到 '+LV_B[nl-1]+' '+LV_N[nl-1]+'（Lv'+nl+'）！新的工作已解鎖，報酬也提高了。',[{l:'太好了！',fn:function(){}}]); },900); }

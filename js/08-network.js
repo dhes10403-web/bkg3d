@@ -1,5 +1,5 @@
 /* 積木創作家 3D 模組 08-network：多人聯機 */
-/* ================= 私人聯機（PeerJS）：房間、玩家可見、世界同步 =================
+/* ================= 多人遊戲（PeerJS）：房間、玩家可見、世界同步 =================
    架構：房主是「世界的權威」。
    - 加入時，房主把目前整個世界（地形改動、放置的積木、時間、村莊狀態…）打包給新玩家（snapshot，不含玩家個人資料）
    - 之後每個玩家的「方塊改動」與「放置／拆除積木」會打包成小批次（每 0.1 秒一次）送出
@@ -141,7 +141,7 @@ function netOpen(){ if(!NET.box){ var b=document.createElement('div'); b.id='bkg
     (root||document.body).appendChild(b); NET.box=b; }
   NET.box.style.display='block'; netRender(); }
 function netClose(){ if(NET.box) NET.box.style.display='none'; }
-function netRender(){ var b=NET.box; if(!b||b.style.display==='none') return; var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:16px">\uD83D\uDC65 私人聯機</b><button data-x="close" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer">✕</button></div>';
+function netRender(){ var b=NET.box; if(!b||b.style.display==='none') return; var h='<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:16px">\uD83D\uDC65 多人遊戲</b><button data-x="close" style="background:none;border:0;color:#fff;font-size:18px;cursor:pointer">✕</button></div>';
   if(!NET.peer){ h+=(localStorage.getItem(LS+'netbak')?'<button data-x="restore" style="width:100%;padding:6px;border-radius:8px;border:0;background:#555;color:#fff;cursor:pointer;margin-bottom:10px">↩ 還原我離開前的世界</button>':'')+'<div style="margin-bottom:10px;opacity:.85">建立房間後把代碼給朋友，朋友輸入代碼就能一起玩（最多 '+NET.maxP+' 人，僅限沙盒無限建造模式）。</div>'+
     '<button data-x="create" style="width:100%;padding:8px;border-radius:8px;border:0;background:#2f7bff;color:#fff;font-size:15px;cursor:pointer;margin-bottom:12px">\uD83C\uDFE0 建立房間</button>'+
     '<div style="display:flex;gap:6px"><input data-x="code" maxlength="6" placeholder="房間代碼" style="flex:1;padding:7px;border-radius:8px;border:0;text-transform:uppercase;font-size:15px"><button data-x="join" style="padding:7px 12px;border-radius:8px;border:0;background:#20b070;color:#fff;cursor:pointer">加入</button></div>'+
@@ -164,7 +164,7 @@ function netRender(){ var b=NET.box; if(!b||b.style.display==='none') return; va
   var ci=b.querySelector('[data-x=code]'); if(ci){ ci.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.isComposing||e.keyCode===229) return; if(e.key==='Enter') netJoin(ci.value); }); ci.addEventListener('keyup',function(e){ e.stopPropagation(); }); ci.addEventListener('focus',function(){ for(var k in keys) keys[k]=false; }); }
 }
 /* 在「☰ 選單」的第一個按鈕群加入入口 */
-(function(){ var g=root.querySelector('.bkg-grid2'); if(!g) return; var nb=document.createElement('button'); nb.textContent='\uD83D\uDC65 聯機'; nb.title='私人聯機：建立或加入房間'; nb.onclick=function(){ netOpen(); }; g.appendChild(nb); })();
+(function(){ var g=root.querySelector('.bkg-grid2'); if(!g) return; var nb=document.createElement('button'); nb.textContent='\uD83D\uDC65 聯機'; nb.title='多人遊戲：建立或加入房間'; nb.onclick=function(){ netOpen(); }; g.appendChild(nb); })();
 /* ================= v35 聯機第 3 階段：載具、火車、碎片、動物、村民、車流、火、天氣、時間、天災、工廠、公司 =================
    兩種權威：
    1) 擁有者權威：自己開的車、自己召喚的火車、自己炸飛的碎片 → 自己運算，跟著位置訊息（每 0.1 秒）廣播，別人看到一模一樣的複本

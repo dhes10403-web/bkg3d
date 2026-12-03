@@ -478,7 +478,7 @@
 #bkg-root .bkg-stkstyles button{border:2px solid transparent;border-radius:10px;padding:6px 10px;font-size:13px;font-weight:bold}
 #bkg-root .bkg-stkstyles button.on{border-color:#2f6fe4}
 #bkg-root .bkg-stkbar{position:absolute;left:50%;transform:translateX(-50%);top:64px;z-index:30;display:none;gap:6px;align-items:center;background:rgba(20,24,40,.85);color:#fff;padding:6px 10px;border-radius:16px;font-size:13px}
-#bkg-root .bkg-stkbar button{border:0;border-radius:10px;padding:5px 10px;background:#fff;font-size:14px;min-width:32px}
+#bkg-root .bkg-stkbar button{border:0;border-radius:10px;padding:5px 10px;background:#fff;color:#222;font-size:14px;font-weight:bold;min-width:32px;cursor:pointer}
 #bkg-root{--uiz:1}
 #bkg-root .bkg-top,#bkg-root .bkg-bottom,#bkg-root .bkg-walkui,#bkg-root .bkg-drivehud,#bkg-root .bkg-shud,#bkg-root .bkg-mm,#bkg-root .bkg-carpill,#bkg-root .bkg-season,#bkg-root .bkg-current,#bkg-root .bkg-phonebtn,#bkg-root .bkg-trainhud,#bkg-root .bkg-trainbtn,#bkg-root .bkg-jobhud,#bkg-root .bkg-opts,#bkg-root .bkg-count,#bkg-root .bkg-work,#bkg-root .bkg-keyhelp,#bkg-root .bkg-stkbar,#bkg-root .bkg-o2{zoom:var(--uiz)}
 #bkg-root.bkg-desk .bkg-joy,#bkg-root.bkg-desk .bkg-jump,#bkg-root.bkg-desk .bkg-runbtn,#bkg-root.bkg-desk .bkg-divebtn{display:none!important}
