@@ -1,4 +1,4 @@
-/* 積木創作家 3D 模組 15-v43：v43 修正：貨幣、花、貼紙、對戰、血條、按鍵、線上伺服器 */
+/* 積木創作家 3D 模組 15-v43：v43 修正：貨幣、花、貼紙、對戰、血條、按鍵、線上伺服器、帳號 */
 
 /* ================= v43 修正包 ================= */
 /* ---------- 1. 錢與金幣統一：金幣就是錢（1 枚金幣 = B$100），身上只有一種貨幣 ---------- */
@@ -258,3 +258,125 @@ var _ex43b=explode; explode=function(x,y,z,R,opt){ var r=_ex43b(x,y,z,R,opt); if
 var _pvpSend43=pvpSend43; pvpSend43=function(to,dmg,why){ if(OL.on){ if(dmg<=0) return; var r=NET.remotes[to]; olEvent43({k:'pvp',to:to,from:OL.uid,fn:NET.name||'玩家',d:Math.round(dmg),w:why}); hitMark(false); toast('\uD83C\uDFAF 命中 '+(r?r.name:'玩家')+'（-'+Math.round(dmg)+'）'); return; } return _pvpSend43(to,dmg,why); };
 /* 線上伺服器裡每個玩家都在本機產生城鎮、政府中心、名店街、動物與車流（不是房客模式，不等房主送資料） */
 netGuest=function(){ return netOn()&&!NET.host&&!OL.on; };
+
+/* ================= v43 帳號系統升級：註冊／登入後，換電腦、換手機都能接著玩 =================
+   帳號資料存在 Firebase（和線上伺服器同一個資料庫，免設定、速度快）。
+   位置：priv/id_<帳號雜湊>（只記錄帳號名稱已被使用），priv/ac_<帳號＋密碼雜湊>（存檔本體，不知道密碼就找不到）。
+   存檔內容：所有遊戲設定、目前的世界、經營／職業／寵物進度，以及「\uD83D\uDCC2 我的世界存檔」清單裡的每個世界。
+   登入後每分鐘檢查一次，有變動就自動上傳；切換分頁、關閉前也會再存一次。舊的 Apps Script 帳號第一次登入時會自動搬過來。 */
+var ACC43={key:'',id:'',nick:'',t:0,busy:false,msg:'',sig:'',upT:0,tab:'login',lastErr:''};
+var ACC43_SKIP={acct43:1,gid:1,gpw:1,gtok:1,gnick:1,gauto:1,glast:1,bak:1,bakmeta:1,errlog:1,netbak:1,fbok:1};
+function acc43Load(){ try{ var o=JSON.parse(localStorage.getItem(LS+'acct43')||'null'); if(o&&o.key){ ACC43.key=o.key; ACC43.id=o.id; ACC43.nick=o.nick||o.id; ACC43.t=o.t||0; ACC43.sync=o.sync||0; } }catch(e){ bkgErr(e,'acc43Load'); } }
+function acc43Store(){ try{ if(ACC43.key) localStorage.setItem(LS+'acct43',JSON.stringify({key:ACC43.key,id:ACC43.id,nick:ACC43.nick,t:ACC43.t,sync:ACC43.sync||0})); else localStorage.removeItem(LS+'acct43'); }catch(e){ bkgErr(e,'acc43Store'); } }
+acc43Load();
+function acc43Ids(id,pw){ var lid=String(id).trim().toLowerCase(); return Promise.all([sha43('bkg3d-id|'+lid),pw!==undefined?sha43('bkg3d-acct|'+lid+'|'+pw):Promise.resolve('')]).then(function(h){ return {idp:'priv/id_'+h[0].slice(0,32),ac:h[1]?'priv/ac_'+h[1].slice(0,40):''}; }); }
+function acc43Db(){ return olResolve43().then(function(u){ if(!u) throw new Error('連不上雲端資料庫，請稍後再試'); return u; }); }
+function acc43Set(m){ ACC43.msg=m; acc43Render(); }
+/* ---- 打包：本機所有遊戲資料＋世界存檔清單 ---- */
+function acc43Bundle(){ try{ if(gameOn()) localStorage.setItem(LS+'world',snapshot()); }catch(e){ bkgErr(e,'acc43 snap'); }
+  var o={app:'bkg3d',v:43,t:Date.now(),keys:{},slots:[]}; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf(LS)===0){ var kk=k.slice(LS.length); if(!ACC43_SKIP[kk]) o.keys[kk]=localStorage.getItem(k); } }
+  var L=typeof slotList==='function'?slotList():[]; return L.reduce(function(pr,m){ return pr.then(function(){ return slotGet(m.id).then(function(d){ if(d) o.slots.push({m:m,d:d}); }).catch(function(){}); }); },Promise.resolve()).then(function(){ return JSON.stringify(o); }); }
+function acc43Sig(){ var n=0, h=0; try{ for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf(LS)===0&&!ACC43_SKIP[k.slice(LS.length)]){ var v=localStorage.getItem(k)||''; n+=v.length; h=(h*31+v.length+v.charCodeAt(v.length>>1|0))|0; } } }catch(e){ return ''; }
+  var L=typeof slotList==='function'?slotList():[]; return n+':'+h+':'+L.map(function(x){ return x.id+x.t; }).join(','); }
+var ACC43_PART=2500000;
+function acc43Upload(quiet){ if(!ACC43.key||ACC43.busy) return Promise.resolve(false); ACC43.busy=true; if(!quiet) acc43Set('⏳ 打包並上傳存檔…');
+  var sig=acc43Sig();
+  return acc43Db().then(function(){ return acc43Bundle(); }).then(function(raw){ return gzPack(raw); }).then(function(data){
+    var n=Math.max(1,Math.ceil(data.length/ACC43_PART)), parts=[]; for(var i=0;i<n;i++) parts.push(data.slice(i*ACC43_PART,(i+1)*ACC43_PART)); var up='u'+Date.now().toString(36);
+    return parts.reduce(function(pr,p,i){ return pr.then(function(){ if(!quiet) acc43Set('⏳ 上傳中 '+(i+1)+' / '+n+' 段…'); return fb43('PUT',ACC43.key+'/part/'+up+'_'+i,p); }); },Promise.resolve()).then(function(){
+      var t=Date.now(); return fb43('GET',ACC43.key+'/save').then(function(old){ return fb43('PUT',ACC43.key+'/save',{t:t,n:n,up:up,size:data.length,dev:navigator.userAgent.slice(0,60)}).then(function(){
+        if(old&&old.up&&old.up!==up) for(var j=0;j<(old.n||1);j++) fb43('DELETE',ACC43.key+'/part/'+old.up+'_'+j).catch(function(){});
+        ACC43.t=t; ACC43.sync=t; ACC43.sig=sig; acc43Store(); ACC43.busy=false; if(!quiet) acc43Set('✅ 已存到雲端（'+Math.round(data.length/1024)+' KB）'); else acc43Render(); return true; }); }); }); })
+  .catch(function(e){ ACC43.busy=false; ACC43.lastErr=e.message; if(!quiet) acc43Set('❌ 上傳失敗：'+e.message); return false; }); }
+function acc43Fetch(){ return fb43('GET',ACC43.key+'/save').then(function(s){ if(!s||!s.up) return null; var parts=[];
+  return Array.from({length:s.n||1}).reduce(function(pr,_,i){ return pr.then(function(){ acc43Set('⏳ 下載中 '+(i+1)+' / '+(s.n||1)+' 段…'); return fb43('GET',ACC43.key+'/part/'+s.up+'_'+i).then(function(p){ if(typeof p!=='string') throw new Error('雲端存檔不完整'); parts.push(p); }); }); },Promise.resolve()).then(function(){ return gzUnpack(parts.join('')); }).then(function(raw){ return {t:s.t,raw:raw}; }); }); }
+/* 還原：寫回本機資料與世界清單後重新載入 */
+function acc43Apply(raw,why){ var o; try{ o=JSON.parse(raw); }catch(e){ acc43Set('❌ 雲端存檔損壞'); return Promise.resolve(false); } if(!o||o.app!=='bkg3d'||!o.keys){ acc43Set('❌ 這不是積木創作家的存檔'); return Promise.resolve(false); }
+  try{ worldBackup('雲端還原前'); }catch(e){ bkgErr(e,'acc43 backup'); } ACC43.restoring=true;
+  var keep=localStorage.getItem(LS+'acct43');
+  try{ var dels=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k&&k.indexOf(LS)===0&&!ACC43_SKIP[k.slice(LS.length)]&&!(k.slice(LS.length) in o.keys)) dels.push(k); } dels.forEach(function(k){ if(!/world$|slots$|slotCur$/.test(k)) return; localStorage.removeItem(k); });
+    Object.keys(o.keys).forEach(function(k){ if(!ACC43_SKIP[k]) localStorage.setItem(LS+k,o.keys[k]); }); if(keep) localStorage.setItem(LS+'acct43',keep); }
+  catch(e){ acc43Set('❌ 這台裝置的儲存空間不足，無法還原'); return Promise.resolve(false); }
+  return (o.slots||[]).reduce(function(pr,s){ return pr.then(function(){ return slotPut(s.m.id,s.d).catch(function(){}); }); },Promise.resolve()).then(function(){
+    ACC43.sync=o.t||Date.now(); ACC43.t=ACC43.sync; acc43Store(); try{ ACC43.sig=acc43Sig(); }catch(e){}
+    toast('✅ '+(why||'已載入雲端存檔')+'，重新載入遊戲…'); setTimeout(function(){ try{ location.reload(); }catch(e){ bkgErr(e,'reload'); } },1200); return true; }); }
+function acc43Download(confirmIt){ if(!ACC43.key||ACC43.busy) return; function go(){ ACC43.busy=true; acc43Fetch().then(function(r){ ACC43.busy=false; if(!r){ acc43Set('雲端還沒有存檔，先幫你上傳這台的進度'); acc43Upload(); return; } return acc43Apply(r.raw,'已載入 '+new Date(r.t).toLocaleString()+' 的雲端存檔'); }).catch(function(e){ ACC43.busy=false; acc43Set('❌ 下載失敗：'+e.message); }); }
+  if(confirmIt) ask('從雲端載入會取代這台裝置目前的進度（會先備份）。確定嗎？',function(ok){ if(ok!==false) go(); }); else go(); }
+/* 登入或註冊成功後：決定要下載雲端還是上傳本機 */
+function acc43After(isNew){ acc43Store(); acc43Render(); if(isNew){ acc43Upload(); return; }
+  fb43('GET',ACC43.key+'/save').then(function(s){ if(!s||!s.up){ acc43Set('✅ 已登入。雲端還沒有存檔，正在上傳這台的進度…'); acc43Upload(); return; }
+    var local=acc43Sig(), fresh=!localStorage.getItem(LS+'world')&&!(typeof slotList==='function'&&slotList().length);
+    if(fresh||ACC43.sync===0){ if(fresh){ acc43Set('⏳ 正在載入你的雲端存檔…'); acc43Download(false); return; }
+      choice('☁ 你的雲端存檔','雲端存檔時間：'+new Date(s.t).toLocaleString()+'\n這台裝置上也有進度。要用哪一份？',[{l:'⬇ 載入雲端存檔（建議，換電腦時選這個）',fn:function(){ acc43Download(false); }},{l:'⬆ 用這台的進度覆蓋雲端',fn:function(){ acc43Upload(); }},{l:'稍後再說',fn:function(){ acc43Set('⚠ 還沒同步，自動上傳已暫停，請在帳號面板選擇'); ACC43.hold=1; }}]); return; }
+    if(s.t>ACC43.sync+1000){ acc43Set('⏳ 雲端有比較新的進度（'+new Date(s.t).toLocaleString()+'），正在下載…'); acc43Download(false); return; }
+    acc43Set('✅ 已登入，存檔已是最新'); ACC43.sig=local; }).catch(function(e){ acc43Set('⚠ 已登入，但讀取雲端存檔失敗：'+e.message); }); }
+function acc43Check(id,pw){ if(!/^[A-Za-z0-9_\-一-鿿]{3,24}$/.test(id)){ acc43Set('❌ 帳號要 3～24 個字（英文、數字、中文、_ 或 -）'); return false; } if(!pw||pw.length<6){ acc43Set('❌ 密碼至少 6 個字'); return false; } return true; }
+function acc43Register(id,pw,pw2,nick){ if(ACC43.busy) return; id=String(id||'').trim(); nick=String(nick||'').trim().slice(0,12)||id; if(!acc43Check(id,pw)) return; if(pw!==pw2){ acc43Set('❌ 兩次密碼不一樣'); return; }
+  ACC43.busy=true; acc43Set('⏳ 註冊中…'); acc43Db().then(function(){ return acc43Ids(id,pw); }).then(function(k){ return fb43('GET',k.idp).then(function(ex){ if(ex) throw new Error('這個帳號已經有人用了，換一個試試'); return fb43('PUT',k.idp,{t:{'.sv':'timestamp'}}); }).then(function(){ return fb43('PUT',k.ac+'/meta',{id:id,nick:nick,created:{'.sv':'timestamp'}}); }).then(function(){ return k; }); })
+    .then(function(k){ ACC43.busy=false; ACC43.key=k.ac; ACC43.id=id; ACC43.nick=nick; ACC43.sync=0; toast('\uD83C\uDF89 註冊成功，歡迎 '+nick+'！'); acc43Set('\uD83C\uDF89 註冊成功！正在把目前進度存到雲端…'); acc43After(true); })
+    .catch(function(e){ ACC43.busy=false; acc43Set('❌ 註冊失敗：'+e.message); }); }
+function acc43Login(id,pw){ if(ACC43.busy) return; id=String(id||'').trim(); if(!id||!pw){ acc43Set('請輸入帳號和密碼'); return; } ACC43.busy=true; acc43Set('⏳ 登入中…');
+  acc43Db().then(function(){ return acc43Ids(id,pw); }).then(function(k){ return fb43('GET',k.ac+'/meta').then(function(m){
+      if(m){ ACC43.busy=false; ACC43.key=k.ac; ACC43.id=m.id||id; ACC43.nick=m.nick||id; ACC43.sync=0; toast('\uD83D\uDC64 已登入 '+ACC43.nick); acc43After(false); return; }
+      return fb43('GET',k.idp).then(function(ex){ if(ex){ ACC43.busy=false; acc43Set('❌ 密碼錯誤'); return; } return acc43Legacy(id,pw,k); }); }); })
+    .catch(function(e){ ACC43.busy=false; acc43Set('❌ 登入失敗：'+e.message); }); }
+/* 舊的 Apps Script 帳號：登入成功就把存檔搬到新系統 */
+function acc43Legacy(id,pw,k){ if(!CLOUD.gas){ ACC43.busy=false; acc43Set('❌ 找不到這個帳號，請先註冊'); return; } acc43Set('⏳ 新系統找不到這個帳號，正在檢查舊的雲端帳號…');
+  var tm=new Promise(function(ok,no){ setTimeout(function(){ no(new Error('舊伺服器沒有回應')); },20000); });
+  return Promise.race([gasCall({action:'login',id:id,pw:pwHash(id,pw)}),tm]).then(function(j){ CLOUD.id=id; CLOUD.tok=j.tok||''; acc43Set('⏳ 找到舊帳號，正在搬移存檔…');
+      return fb43('PUT',k.idp,{t:{'.sv':'timestamp'},from:'gas'}).then(function(){ return fb43('PUT',k.ac+'/meta',{id:id,nick:j.nick||id,created:{'.sv':'timestamp'},from:'gas'}); }).then(function(){ ACC43.key=k.ac; ACC43.id=id; ACC43.nick=j.nick||id; ACC43.sync=0; acc43Store();
+        return cloudGet(function(i,n){ acc43Set('⏳ 從舊伺服器下載 '+(i+1)+' / '+n+' 段…'); }).then(function(r){ ACC43.busy=false; var raw=r&&(r.raw||r.data); if(!raw){ acc43After(true); return; } return gzUnpack(raw).then(function(txt){ return acc43Apply(txt,'舊帳號的存檔已搬到新系統').then(function(){ setTimeout(function(){ acc43Upload(true); },100); }); }); }); }); })
+    .catch(function(e){ ACC43.busy=false; acc43Set(/密碼錯誤|不存在|找不到/.test(e.message)?'❌ 找不到這個帳號或密碼錯誤，第一次玩請按「註冊」':'❌ 找不到這個帳號（'+e.message+'），第一次玩請按「註冊」'); }); }
+function acc43Logout(){ var go=function(){ ACC43.key=''; ACC43.id=''; ACC43.nick=''; ACC43.sync=0; ACC43.t=0; acc43Store(); acc43Set('已登出。這台裝置上的進度還在，但不會再自動存到雲端。'); };
+  if(ACC43.key&&acc43Sig()!==ACC43.sig) acc43Upload(true).then(go); else go(); }
+function acc43Chpw(oldpw,npw,npw2){ if(!ACC43.key) return; if(!npw||npw.length<6||npw!==npw2){ acc43Set('❌ 新密碼至少 6 個字，而且兩次要一樣'); return; } ACC43.busy=true; acc43Set('⏳ 更改密碼中…');
+  acc43Ids(ACC43.id,oldpw).then(function(k){ if(k.ac!==ACC43.key) throw new Error('目前的密碼不對'); return acc43Ids(ACC43.id,npw); }).then(function(k2){ var old=ACC43.key; return fb43('GET',old).then(function(all){ return fb43('PUT',k2.ac,all); }).then(function(){ return fb43('DELETE',old); }).then(function(){ ACC43.key=k2.ac; acc43Store(); ACC43.busy=false; acc43Set('✅ 密碼已更改'); }); })
+    .catch(function(e){ ACC43.busy=false; acc43Set('❌ '+e.message); }); }
+/* 自動同步：每 60 秒檢查一次，有變動就上傳；切到背景時也上傳 */
+setInterval(function(){ try{ if(!ACC43.key||ACC43.busy||ACC43.hold) return; if(Date.now()-ACC43.upT<55000) return; var s=acc43Sig(); if(s&&s!==ACC43.sig){ ACC43.upT=Date.now(); acc43Upload(true); } }catch(e){ bkgErr(e,'acc43 auto'); } },15000);
+document.addEventListener('visibilitychange',function(){ if(document.hidden&&ACC43.key&&!ACC43.busy&&!ACC43.hold){ try{ if(gameOn()) localStorage.setItem(LS+'world',snapshot()); }catch(e){} if(acc43Sig()!==ACC43.sig){ ACC43.upT=Date.now(); acc43Upload(true); } } });
+/* ---- 介面：開始畫面的帳號按鈕＋帳號視窗 ---- */
+(function(){ var st=document.createElement('style'); st.textContent=['#bkg-root .bkg-acct43{position:absolute;inset:0;z-index:95;display:none;align-items:center;justify-content:center;background:rgba(5,3,20,.72)}',
+  '#bkg-root .bkg-acct43.open{display:flex}#bkg-root .bkg-acct43 .bx{width:min(380px,92%);max-height:92%;overflow:auto;background:#141030;color:#fff;border:1px solid #6b4cff;border-radius:16px;box-shadow:0 0 30px rgba(255,79,216,.35);padding:16px;font:14px system-ui,sans-serif}',
+  '#bkg-root .bkg-acct43 h3{margin:0 0 10px;font-size:18px;color:#ffe6ff;text-shadow:0 0 10px #ff4fd8}#bkg-root .bkg-acct43 input{width:100%;box-sizing:border-box;margin:4px 0;padding:9px 10px;border-radius:9px;border:1px solid #4a3d8a;background:#0b0820;color:#fff;font-size:15px}',
+  '#bkg-root .bkg-acct43 button{border:0;border-radius:10px;padding:9px 12px;margin:4px 0;cursor:pointer;font-weight:bold;font-size:14px;background:#3a3466;color:#fff}#bkg-root .bkg-acct43 button.go{background:linear-gradient(90deg,#ff4fd8,#7a5cff);width:100%}',
+  '#bkg-root .bkg-acct43 .tabs{display:flex;gap:6px;margin-bottom:8px}#bkg-root .bkg-acct43 .tabs button{flex:1;margin:0}#bkg-root .bkg-acct43 .tabs button.on{background:#ff4fd8}#bkg-root .bkg-acct43 .msg{min-height:18px;margin-top:8px;font-size:13px;color:#ffd6f5;white-space:pre-line}#bkg-root .bkg-acct43 small{opacity:.7}',
+  '#bkg-root .bkg-acctbtn43{display:block;width:100%;margin-top:8px;padding:10px;border-radius:12px;border:2px solid #33e1ff;background:rgba(51,225,255,.12);color:#dffaff;font-weight:bold;font-size:15px;cursor:pointer;box-shadow:0 0 12px rgba(51,225,255,.35)}'].join('\n'); root.appendChild(st);
+  var m=document.createElement('div'); m.className='bkg-acct43'; m.innerHTML='<div class="bx"></div>'; root.appendChild(m);
+  m.addEventListener('click',function(e){ e.stopPropagation(); if(e.target===m){ m.classList.remove('open'); return; } var t=e.target.closest('[data-a43]'); if(!t) return; acc43Act(t.dataset.a43); });
+  ['keydown','pointerdown','wheel','keyup'].forEach(function(ev){ m.addEventListener(ev,function(e){ e.stopPropagation(); if(ev==='keydown'&&e.key==='Enter'){ var g=m.querySelector('button.go'); if(g) g.click(); } }); });
+  var stc=$('.bkg-start'), card=stc&&stc.querySelector('.bkg-card'); var b=document.createElement('button'); b.className='bkg-acctbtn43'; b.setAttribute('data-a43btn','1'); (card||root).appendChild(b); b.addEventListener('click',function(e){ e.stopPropagation(); acc43Open(); });
+  var nw=$('[data-act=tomenu]')||$('[data-act=newworld]'); if(nw){ var mb=document.createElement('button'); mb.setAttribute('data-act','acct43'); mb.textContent='\uD83D\uDC64 帳號與雲端存檔（換電腦接著玩）'; nw.parentNode.insertBefore(mb,nw); } })();
+var _doAct43=doAct; doAct=function(a){ if(a==='acct43'){ try{ closeMenu(); }catch(e){} acc43Open(); return; } return _doAct43(a); };
+function acc43Btn(){ var b=$('.bkg-acctbtn43'); if(!b) return; b.innerHTML=ACC43.key?'\uD83D\uDC64 '+escHTML(ACC43.nick)+'・☁ 已登入，自動存到雲端'+(ACC43.t?'<br><small style="font-weight:normal;opacity:.8">最後同步 '+new Date(ACC43.t).toLocaleString()+'</small>':''):'\uD83D\uDC64 登入／註冊帳號<br><small style="font-weight:normal;opacity:.85">換電腦、換手機也能接著玩</small>'; }
+function acc43Open(){ $('.bkg-acct43').classList.add('open'); acc43Render(); }
+function acc43Render(){ acc43Btn(); var m=$('.bkg-acct43'); if(!m||!m.classList.contains('open')) return; var bx=m.firstChild, h='';
+  if(ACC43.key){ h='<h3>\uD83D\uDC64 '+escHTML(ACC43.nick)+'</h3><div>帳號：<b>'+escHTML(ACC43.id)+'</b></div><div style="margin:6px 0">☁ 最後同步：'+(ACC43.t?new Date(ACC43.t).toLocaleString():'還沒有')+'<br><small>有變動會每分鐘自動存到雲端，換電腦登入同一個帳號就會自動載入。</small></div>'+
+      '<button class="go" data-a43="up">⬆ 立即存到雲端</button><button data-a43="down" style="width:100%">⬇ 從雲端重新載入</button>'+
+      '<details style="margin-top:6px"><summary style="cursor:pointer">\uD83D\uDD11 更改密碼</summary><input type="password" data-f="op" placeholder="目前的密碼"><input type="password" data-f="np" placeholder="新密碼（至少 6 個字）"><input type="password" data-f="np2" placeholder="再輸入一次新密碼"><button data-a43="chpw" style="width:100%">確定更改</button></details>'+
+      '<div style="display:flex;gap:6px;margin-top:6px"><button data-a43="logout" style="flex:1">\uD83D\uDEAA 登出</button><button data-a43="close" style="flex:1">關閉</button></div>'; }
+  else { var reg=ACC43.tab==='reg'; h='<h3>\uD83D\uDC64 積木創作家帳號</h3><div class="tabs"><button data-a43="tab:login" class="'+(reg?'':'on')+'">登入</button><button data-a43="tab:reg" class="'+(reg?'on':'')+'">註冊新帳號</button></div>'+
+      '<input data-f="id" placeholder="帳號（3～24 字，英文、數字或中文）" autocomplete="username" value="'+escHTML(ACC43.lastId||'')+'"><input type="password" data-f="pw" placeholder="密碼（至少 6 個字）" autocomplete="'+(reg?'new-password':'current-password')+'">'+
+      (reg?'<input type="password" data-f="pw2" placeholder="再輸入一次密碼" autocomplete="new-password"><input data-f="nick" placeholder="暱稱（可不填）">':'')+
+      '<button class="go" data-a43="'+(reg?'reg':'login')+'">'+(reg?'✨ 註冊並把目前進度存到雲端':'\uD83D\uDD13 登入')+'</button><button data-a43="close" style="width:100%">稍後再說</button>'+
+      '<div style="font-size:12px;opacity:.7;margin-top:6px">登入後，這台裝置的進度（所有世界、金錢、公司、寵物…）會自動存到雲端；在別台電腦登入同一個帳號就會自動載入。'+(reg?'':' 以前用舊版註冊的帳號也可以直接登入，存檔會自動搬過來。')+'</div>'; }
+  var vals={}; bx.querySelectorAll('input[data-f]').forEach(function(i){ vals[i.dataset.f]=i.value; });
+  bx.innerHTML=h+'<div class="msg">'+escHTML(ACC43.msg||'')+'</div>'; bx.querySelectorAll('input[data-f]').forEach(function(i){ if(vals[i.dataset.f]!==undefined&&i.type==='password') i.value=vals[i.dataset.f]; else if(vals[i.dataset.f]) i.value=vals[i.dataset.f]; }); }
+function acc43Act(a){ var bx=$('.bkg-acct43 .bx'); function f(k){ var i=bx.querySelector('[data-f='+k+']'); return i?i.value:''; }
+  if(a.indexOf('tab:')===0){ ACC43.tab=a.slice(4); ACC43.msg=''; acc43Render(); return; }
+  if(a==='close'){ $('.bkg-acct43').classList.remove('open'); return; }
+  if(a==='login'){ ACC43.lastId=f('id'); acc43Login(f('id'),f('pw')); return; }
+  if(a==='reg'){ ACC43.lastId=f('id'); acc43Register(f('id'),f('pw'),f('pw2'),f('nick')); return; }
+  if(a==='up'){ ACC43.hold=0; acc43Upload(); return; } if(a==='down'){ acc43Download(true); return; }
+  if(a==='logout'){ acc43Logout(); return; } if(a==='chpw'){ acc43Chpw(f('op'),f('np'),f('np2')); return; } }
+acc43Btn();
+/* 開啟遊戲時，已登入就檢查雲端有沒有比較新的進度（別台電腦玩過） */
+setTimeout(function(){ if(!ACC43.key) return; acc43Db().then(function(){ return fb43('GET',ACC43.key+'/save'); }).then(function(s){ if(s&&s.up&&s.t>(ACC43.sync||0)+1000){ ACC43.hold=1; choice('☁ 雲端有比較新的進度','你在 '+new Date(s.t).toLocaleString()+' 用別的裝置玩過。要載入嗎？',[{l:'⬇ 載入雲端進度',fn:function(){ ACC43.hold=0; acc43Download(false); }},{l:'⬆ 保留這台的進度並覆蓋雲端',fn:function(){ ACC43.hold=0; acc43Upload(); }}]); } else ACC43.sig=acc43Sig(); }).catch(function(){}); },2500);
+/* 舊的帳號區塊（政府與經濟面板裡）改成打開新的帳號視窗 */
+acctHTML=function(){ return '<div class="rw">\uD83D\uDC64 帳號系統已升級：換電腦登入就能接著玩。<br><button data-a43open="1" style="margin-top:6px;padding:8px 14px;border-radius:10px;border:0;background:#7a5cff;color:#fff;font-weight:bold;cursor:pointer">開啟帳號視窗'+(ACC43.key?'（已登入 '+escHTML(ACC43.nick)+'）':'')+'</button></div>'; };
+document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('[data-a43open]'); if(!t) return; e.stopPropagation(); acc43Open(); },true);
+/* 還原後重新載入前，不要讓關閉頁面時的自動存檔把剛還原的資料蓋掉 */
+var _g38Save43=g38Save; g38Save=function(){ if(ACC43.restoring) return; return _g38Save43(); };
+var _carSave43=carSave; carSave=function(){ if(ACC43.restoring) return; return _carSave43.apply(this,arguments); };
+var _slotSync43=slotSync; slotSync=function(){ if(ACC43.restoring) return; return _slotSync43.apply(this,arguments); };
+var _gameOn43=gameOn; gameOn=function(){ return ACC43.restoring?false:_gameOn43(); };
