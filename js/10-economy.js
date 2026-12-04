@@ -230,7 +230,7 @@ function copAct(a){ var C=G38.cop; if(!C||inJail()) return; var row=CPOW.filter(
   else if(a==='ia'){ if(!payAny(30000,'人事安排')) return; offReplace(C.town,'ia',0.05,0.25); G38.mods.iaT=G38.clock+600; heat(12,'撤換督察'); toast('\uD83D\uDD01 督察換成自己人了'); }
   else if(a==='unite'){ G38.mods.boost=2; G38.mods.boostT=G38.clock+600; heat(20,'整合黑白兩道'); toast('\uD83E\uDD1D 黑白兩道都聽你的，規費加倍（10 分鐘）'); }
   else if(a==='nation'){ G38.mods.boost=3; G38.mods.boostT=G38.clock+600; heat(25,'全國統一收規'); toast('\uD83D\uDDFA 全國統一收規，收入 ×3（10 分鐘）'); }
-  else if(a==='buy'){ var need=(COP38[Math.min(C.r+1,6)].m-G38.merit); if(C.r>=6){ toast('已經是最高階'); return; } if(need<=0){ copPromo(); g38render(); return; } var cost=Math.round(need*400*(1+C.r)); if(!payAny(cost,'打點長官')) return; G38.merit+=need; heat(8,'買官'); copPromo(); }
+  else if(a==='buy'){ var need=(COP38[Math.min(C.r+1,COP38.length-1)].m-G38.merit); if(C.r>=COP38.length-1){ toast('已經是最高階'); return; } if(need<=0){ copPromo(); g38render(); return; } var cost=Math.round(need*400*(1+C.r)); if(!payAny(cost,'打點長官')) return; G38.merit+=need; heat(8,'買官'); copPromo(); }
   g38Save(); g38render(); }
 /* ---- 證據與檢舉 ---- */
 function evAdd(town,k,nm,post,crime,s){ var e=G38.ev.filter(function(x){ return x.town===town&&x.nm===nm; })[0]; if(e){ e.s=clamp38(e.s+s*0.6,0,100); } else { e={id:Date.now()+Math.random(),town:town,k:k,nm:nm,post:post,crime:crime,s:clamp38(s,0,100)}; G38.ev.unshift(e); if(G38.ev.length>20) G38.ev.pop(); }

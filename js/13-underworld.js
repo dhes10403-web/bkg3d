@@ -225,7 +225,7 @@ var OFF41={
 function rnm41(nick){ var used={}; try{ (G38.rn&&G38.rn.nodes||[]).forEach(function(n){ used[n.nm.split('（')[0]]=1; }); }catch(e){ bkgErr(e,'rnm41'); } for(var t=0;t<30;t++){ var s=SUR41[Math.floor(Math.random()*SUR41.length)], nm=nick?NICK41[Math.floor(Math.random()*NICK41.length)]:s+GIV41[Math.floor(Math.random()*GIV41.length)]; if(!used[nm]) return nick?nm+'（'+s+'某）':nm; } return nick?'阿'+SUR41[Math.floor(Math.random()*SUR41.length)]:'某某'; }
 /* 你升上去之後，比你低或同級的大哥退居幕後；需要時補上新的上級 */
 function rnSync(){ var g=gang(); if(!g) return; rnOk('boss').forEach(function(b){ if(b.lv<=g.r){ b.st='gone'; toast('\uD83D\uDC09 你的地位已經和 '+b.nm+' 平起平坐，他不再管你'); } });
-  var bs=rnOk('boss'); if(g.r<6&&!bs.some(function(b){ return b.lv===g.r+1||(b.role==='big'); })) rnAdd({f:'boss',nm:rnm41(true),role:'big',rk:GANG39[Math.min(6,g.r+1)].n,lv:Math.min(6,g.r+1),gnm:g.nm,loy:50,greed:0.15,info:'你的直屬上級，抽你江湖收入的 15%'});
+  var bs=rnOk('boss'); if(g.r<GANG39.length-1&&!bs.some(function(b){ return b.lv===g.r+1||(b.role==='big'); })) rnAdd({f:'boss',nm:rnm41(true),role:'big',rk:GANG39[Math.min(GANG39.length-1,g.r+1)].n,lv:Math.min(GANG39.length-1,g.r+1),gnm:g.nm,loy:50,greed:0.15,info:'你的直屬上級，抽你江湖收入的 15%'});
   if(g.r<5&&!rnOk('boss').some(function(b){ return b.role==='top'; })) rnAdd({f:'boss',nm:rnm41(false),role:'top',rk:'幫主',lv:5,gnm:g.nm,loy:50,greed:0.05,info:'幫主，平常不直接管你，但你搶位要過他這關'}); }
 var _gJh41=gJh; gJh=function(n){ var g=gang(), r0=g?g.r:0; _gJh41(n); try{ if(g&&g.r!==r0&&RN().nodes.length) rnSync(); }catch(e){ bkgErr(e,'rnSync'); } };
 function RN(){ var o=G38.rn; if(!o||typeof o!=='object') o=G38.rn={nodes:[],seq:1,sel:null,stopTrib:0,tribT:0,ev:0,evT:0}; if(!Array.isArray(o.nodes)) o.nodes=[]; return o; }
@@ -237,7 +237,7 @@ function rnHasOff(k){ return rnOk('off').filter(function(n){ return n.role===k&&
 function rnGet(id){ return RN().nodes.filter(function(n){ return n.id===id; })[0]||null; }
 /* 第一次上道：建立大哥、幫主、一個小弟頭、兩個敵對幫派 */
 function rnInit(){ var g=gang(), R=RN(); if(!g||R.nodes.length) return; var gn=g.nm;
-  if(g.r<6) rnAdd({f:'boss',nm:rnm41(true),role:'big',rk:GANG39[Math.min(6,g.r+1)].n,lv:Math.min(6,g.r+1),gnm:gn,loy:60,greed:0.15,info:'你的直屬大哥，抽你江湖收入的 15%'});
+  if(g.r<GANG39.length-1) rnAdd({f:'boss',nm:rnm41(true),role:'big',rk:GANG39[Math.min(GANG39.length-1,g.r+1)].n,lv:Math.min(GANG39.length-1,g.r+1),gnm:gn,loy:60,greed:0.15,info:'你的直屬大哥，抽你江湖收入的 15%'});
   if(g.r<5) rnAdd({f:'boss',nm:rnm41(false),role:'top',rk:'幫主',lv:5,gnm:gn,loy:50,greed:0.05,info:'幫主，平常不直接管你，但你搶位要過他這關'});
   rnAdd({f:'crew',nm:rnm41(true),role:'boy',loy:60,pay:ROLE41.boy.pay});
   rnSync();

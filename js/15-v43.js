@@ -258,6 +258,12 @@ var _ex43b=explode; explode=function(x,y,z,R,opt){ var r=_ex43b(x,y,z,R,opt); if
 var _pvpSend43=pvpSend43; pvpSend43=function(to,dmg,why){ if(OL.on){ if(dmg<=0) return; var r=NET.remotes[to]; olEvent43({k:'pvp',to:to,from:OL.uid,fn:NET.name||'玩家',d:Math.round(dmg),w:why}); hitMark(false); toast('\uD83C\uDFAF 命中 '+(r?r.name:'玩家')+'（-'+Math.round(dmg)+'）'); return; } return _pvpSend43(to,dmg,why); };
 /* 線上伺服器裡每個玩家都在本機產生城鎮、政府中心、名店街、動物與車流（不是房客模式，不等房主送資料） */
 netGuest=function(){ return netOn()&&!NET.host&&!OL.on; };
+/* 線上伺服器的轉帳、交易單：沒有房主轉送，直接寫成事件給對方 */
+var _olEv43x=olEv43; olEv43=function(id,val){ if(val&&typeof val==='object'&&!OL.seen[id]&&OL.ready&&val.u!==OL.uid){ var m=null; try{ m=JSON.parse(val.j); }catch(e){} if(m&&m.k==='x'){ OL.seen[id]=1; try{
+    if(m.t==='post'){ XN.board=XN.board.filter(function(o){ return o.id!==m.o.id; }); m.o.from=m.from; m.o.fn=m.fn; XN.board.push(m.o); g38render(true); }
+    else if(m.t==='unpost'){ XN.board=XN.board.filter(function(o){ return o.id!==m.id; }); g38render(true); }
+    else if(m.to===OL.uid||m.to==='*') xRecv(m); }catch(e){ bkgErr(e,'ol x'); } return; } } return _olEv43x(id,val); };
+var _xSend43=xSend; xSend=function(to,m){ if(OL.on&&to!=='*'&&m.t!=='post'&&m.t!=='unpost'&&!NET.remotes[to]){ toast('⚠ 對方不在線上，沒有送出'); return false; } if(OL.on&&(m.t==='post'||m.t==='unpost')){ m.k='x'; m.to='*'; m.from=OL.uid; m.fn=NET.name||'玩家'; if(m.t==='post'){ m.o.from=OL.uid; m.o.fn=m.fn; XN.board=XN.board.filter(function(o){ return o.id!==m.o.id; }); XN.board.push(m.o); } else XN.board=XN.board.filter(function(o){ return o.id!==m.id; }); olEvent43(m); return true; } return _xSend43(to,m); };
 
 /* ================= v43 帳號系統升級：註冊／登入後，換電腦、換手機都能接著玩 =================
    帳號資料存在 Firebase（和線上伺服器同一個資料庫，免設定、速度快）。

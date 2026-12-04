@@ -164,7 +164,7 @@ function netRender(){ var b=NET.box; if(!b||b.style.display==='none') return; va
   var ci=b.querySelector('[data-x=code]'); if(ci){ ci.addEventListener('keydown',function(e){ e.stopPropagation(); if(e.isComposing||e.keyCode===229) return; if(e.key==='Enter') netJoin(ci.value); }); ci.addEventListener('keyup',function(e){ e.stopPropagation(); }); ci.addEventListener('focus',function(){ for(var k in keys) keys[k]=false; }); }
 }
 /* 在「☰ 選單」的第一個按鈕群加入入口 */
-(function(){ var g=root.querySelector('.bkg-grid2'); if(!g) return; var nb=document.createElement('button'); nb.textContent='\uD83D\uDC65 聯機'; nb.title='多人遊戲：建立或加入房間'; nb.onclick=function(){ netOpen(); }; g.appendChild(nb); })();
+(function(){ var g=root.querySelector('.bkg-grid2'); if(!g) return; var nb=document.createElement('button'); nb.textContent='\uD83D\uDC65 多人遊戲'; nb.title='多人遊戲：建立或加入房間'; nb.onclick=function(){ netOpen(); }; g.appendChild(nb); })();
 /* ================= v35 聯機第 3 階段：載具、火車、碎片、動物、村民、車流、火、天氣、時間、天災、工廠、公司 =================
    兩種權威：
    1) 擁有者權威：自己開的車、自己召喚的火車、自己炸飛的碎片 → 自己運算，跟著位置訊息（每 0.1 秒）廣播，別人看到一模一樣的複本
