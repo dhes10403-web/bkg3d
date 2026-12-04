@@ -21,7 +21,7 @@ function wasted44(why){ var lose=Math.min(100000,Math.round((CAR.money||0)*0.1))
   banner44('\uD83D\uDC80 你倒下了','醒來時在醫院門口'+(lose?'，醫藥費 '+fm(lose):''),'#ff4a5a'); }
 /* ---------- 通緝系統（星星越多警力越強） ---------- */
 var W44={lv:0,need:15,seen:0,cool:0,cops:[],spT:0,flash:0,crimeT:{},hud:null,busT:0};
-(function(){ var st=document.createElement('style'); st.textContent='#bkg-root .bkg-want44{position:absolute;left:50%;top:44px;transform:translateX(-50%);z-index:30;display:none;padding:2px 12px;border-radius:14px;background:rgba(0,0,0,.55);font:bold 22px sans-serif;letter-spacing:2px;color:#ffd23a;text-shadow:0 0 8px #ff9a00;pointer-events:none}#bkg-root .bkg-want44.cool{animation:bkgw44 0.8s infinite}@keyframes bkgw44{50%{opacity:.25}}#bkg-root .bkg-want44 small{display:block;font-size:11px;letter-spacing:0;color:#fff;text-align:center;text-shadow:none}'+
+(function(){ var st=document.createElement('style'); st.textContent='#bkg-root .bkg-want44{position:absolute;left:50%;top:92px;transform:translateX(-50%);z-index:30;display:none;padding:2px 12px;border-radius:14px;background:rgba(0,0,0,.55);font:bold 22px sans-serif;letter-spacing:2px;color:#ffd23a;text-shadow:0 0 8px #ff9a00;pointer-events:none}#bkg-root .bkg-want44.cool{animation:bkgw44 0.8s infinite}@keyframes bkgw44{50%{opacity:.25}}#bkg-root .bkg-want44 small{display:block;font-size:11px;letter-spacing:0;color:#fff;text-align:center;text-shadow:none}'+
   '#bkg-root .bkg-ban44{position:absolute;left:0;right:0;top:34%;z-index:90;text-align:center;pointer-events:none;display:none}#bkg-root .bkg-ban44 b{display:block;font:900 46px sans-serif;letter-spacing:6px}#bkg-root .bkg-ban44 span{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:12px;background:rgba(0,0,0,.6);color:#fff;font:bold 15px sans-serif}'; root.appendChild(st);
   var h=document.createElement('div'); h.className='bkg-want44'; root.appendChild(h); W44.hud=h; var b=document.createElement('div'); b.className='bkg-ban44'; b.innerHTML='<b></b><span></span>'; root.appendChild(b); })();
 function banner44(t,sub,col){ var b=$('.bkg-ban44'); b.firstChild.textContent=t; b.firstChild.style.color=col||'#fff'; b.firstChild.style.textShadow='0 0 18px '+(col||'#fff'); b.lastChild.textContent=sub||''; b.style.display='block'; clearTimeout(banner44._t); banner44._t=setTimeout(function(){ b.style.display='none'; },3200); }
@@ -42,7 +42,7 @@ var _explode44=explode; explode=function(x,y,z,R,opt){ var r=_explode44(x,y,z,R,
 function copSpawn44(){ var P=PP(), a=Math.random()*Math.PI*2, d=38+Math.random()*14, x=P.x+Math.cos(a)*d, z=P.z+Math.sin(a)*d, y=groundAt(x,z,P.y+30); if(Math.abs(y-P.y)>18) return;
   var v=addVill('police',x,y,z,{keep:true,name:W44.lv>=4?'特勤隊員':'員警'}); if(!v) return; v.g44='cop'; v.noTalk=true; v.hp=v.max43=W44.lv>=4?90:W44.lv>=3?60:40; v.swat=W44.lv>=4; if(v.swat) v.obj.traverse(function(o){ if(o.isMesh&&o.material&&o.material.color&&o.userData.part!=='skin'){ o.material=o.material.clone(); o.material.color.multiplyScalar(0.35); } }); W44.cops.push(v); }
 function copAI44(v,dt){ var P=S.driving&&veh?veh.pos:hero.pos;
-  if(v.g44==='cop0'||!W44.lv){ v.leaveT=(v.leaveT||0)+dt; if(v.leaveT>25||Math.hypot(P.x-v.x,P.z-v.z)>90){ v.keep=false; v.g44=null; } return null; }
+  if(v.g44==='cop0'||(!W44.lv&&!GW44.on)){ v.leaveT=(v.leaveT||0)+dt; if(v.leaveT>25||Math.hypot(P.x-v.x,P.z-v.z)>90){ v.keep=false; v.g44=null; } return null; }
   var tgt=null, td=1e9; if(!copDuty44()&&!hero.dead){ tgt={x:P.x,y:P.y,z:P.z,player:1}; td=Math.hypot(P.x-v.x,P.z-v.z); }
   vills.forEach(function(w){ if(w.g44==='rival'&&!w.dead){ var d=Math.hypot(w.x-v.x,w.z-v.z); if(d<td){ td=d; tgt={x:w.x,y:w.y,z:w.z,v:w}; } } });
   if(!tgt) return null; if(td<45) W44.seen=clock;
@@ -159,12 +159,13 @@ var _luxOpen44=luxOpen; luxOpen=function(tab){ if(tab&&/44$/.test(tab)){ shop44O
 function shop44Open(k){ SHOP44.k=k; SHOP44.msg=''; $('.bkg-shop44').classList.add('open'); if(document.pointerLockElement) document.exitPointerLock(); shop44Render(); }
 function money44(){ return '\uD83D\uDCB5 現金 '+fm(CAR.money||0)+(G38.dirty>0?'　\uD83E\uDDE7 黑錢 '+fm(G38.dirty):''); }
 function it44(t,sub,act,btn,cls){ return '<div class="it"><span>'+t+'<br><small>'+sub+'</small></span><button data-s44="'+act+'"'+(cls?' class="'+cls+'"':'')+'>'+btn+'</button></div>'; }
-var GUNUP44=[0,50000,150000,400000];
+var GUNUP44=[0,50000,150000,400000], GUNP44={pistol:8000,smg:20000,rifle:35000,shotgun:15000,sniper:45000};
+function gunPrice44(G){ return GUNP44[G.id]||Math.round(10000+G.dmg*2000); }
 function shop44Render(){ var b=$('.bkg-shop44'); if(!b.classList.contains('open')) return; var k=SHOP44.k, h='', g=gang();
   if(k==='gun44'){ h+=it44('\uD83D\uDEE1 防彈背心','擋下 70% 傷害，共 100 點（目前 '+Math.ceil(CMB44.armor)+'）','armor','B$15,000');
     h+=it44('\uD83E\uDE79 急救包','立刻回復 60 生命值','med','B$3,000');
     var lv=G38.gunUp44||0; h+=lv<3?it44('\uD83D\uDD27 槍械改裝 Lv.'+(lv+1),'所有槍的傷害 +'+((lv+1)*20)+'%','gunup',fm(GUNUP44[lv+1])):it44('\uD83D\uDD27 槍械改裝','已改到最高級（傷害 +60%）','none','滿級','g');
-    if(S.mode==='survival') GUNS.forEach(function(G,i){ if(i>0) h+=it44(G.ico+' '+G.n,'傷害 '+G.dmg+'・射程 '+G.range,'gun:'+G.id,fm([0,8000,20000,15000,45000][i])); });
+    if(S.mode==='survival') GUNS.forEach(function(G,i){ if(i>0) h+=it44(G.ico+' '+G.n,'傷害 '+Math.round(G.dmg)+'・射程 '+G.range,'gun:'+G.id,fm(gunPrice44(G))); });
     else h+='<div style="opacity:.75;font-size:12px;margin:6px 0">沙盒模式所有槍都能用（按 \uD83D\uDD01 切換），生存模式才需要在這裡買槍。</div>';
     if(g&&g.r>=2) h+=it44('\uD83E\uDDE8 黑市：火箭筒彈藥 ×5','只賣給道上的人，用黑錢付','rocket','黑錢 B$60,000');
     h+=it44('\uD83E\uDEAA 合法持槍證','有持槍證在街上拿槍，警察比較不會找你麻煩（通緝門檻提高）','lic',G38.gunLic44?'已持有':'B$80,000',G38.gunLic44?'g':''); }
@@ -195,7 +196,7 @@ function shop44Act(a){ var p=a.split(':'), g=gang(), k=p[0];
   if(k==='armor'){ if(payClean(15000,'防彈背心')){ CMB44.armor=100; shop44Msg('\uD83D\uDEE1 穿上防彈背心'); } }
   else if(k==='med'){ if(payClean(3000,'急救包')){ heal44(60); shop44Msg('\uD83E\uDE79 傷口處理好了'); } }
   else if(k==='gunup'){ var lv=G38.gunUp44||0; if(lv<3&&payClean(GUNUP44[lv+1],'槍械改裝')){ G38.gunUp44=lv+1; gunUp44Apply(); shop44Msg('\uD83D\uDD27 改裝完成：傷害 +'+(G38.gunUp44*20)+'%'); } }
-  else if(k==='gun'){ var G=GUNS.find(function(q){ return q.id===p[1]; }), i=GUNS.indexOf(G); if(G&&payClean([0,8000,20000,15000,45000][i],'購買'+G.n)){ addItem(G.item,1); renderHotbar(); shop44Msg('\uD83D\uDD2B 買了 '+G.n); } }
+  else if(k==='gun'){ var G=GUNS.find(function(q){ return q.id===p[1]; }), i=GUNS.indexOf(G); if(G&&payClean(gunPrice44(G),'購買'+G.n)){ addItem(G.item,1); renderHotbar(); shop44Msg('\uD83D\uDD2B 買了 '+G.n); } }
   else if(k==='rocket'){ if(G38.dirty>=60000){ G38.dirty-=60000; if(S.mode==='survival') addItem('rocket',5); shop44Msg('\uD83E\uDDE8 火箭彈到手（不要在警察面前用）'); gHeat(3); } else shop44Msg('黑錢不夠'); }
   else if(k==='lic'){ if(!G38.gunLic44&&payClean(80000,'持槍證')){ G38.gunLic44=1; shop44Msg('\uD83E\uDEAA 取得合法持槍證'); } }
   else if(k==='fence'){ var v=Math.min(G38.dirty,5000000); if(v>0){ G38.dirty-=v; gainClean(Math.round(v*0.65),'當鋪銷贓'); shop44Msg('\uD83D\uDCB1 '+fm(v)+' 黑錢換成 '+fm(Math.round(v*0.65))+' 現金'); } }
@@ -231,7 +232,7 @@ var MODES44={cops:{n:'\uD83D\uDE93 警匪城市',d:'選擇當警察或混黑幫�
 SNAPX.push(function(o){ if(MODE44.k) o.m44=MODE44.k; if(MODE44.k==='tycoon') o.ty44=MODE44.ty; });
 SNAPL.push(function(d){ MODE44.k=d.m44||''; MODE44.ty=d.ty44||{t:0}; MODE44.init=!!d.m44; mode44Hud(); });
 (function(){ var st=document.createElement('style'); st.textContent='#bkg-root .bkg-modes44{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}#bkg-root .bkg-modes44 button{border:1px solid #4a3d8a;border-radius:12px;padding:10px 6px;background:rgba(122,92,255,.16);color:#fff;font-weight:bold;font-size:13px;cursor:pointer}#bkg-root .bkg-modes44 button small{display:block;font-weight:normal;font-size:11px;opacity:.75;margin-top:3px}#bkg-root .bkg-modes44 button:hover{background:rgba(255,79,216,.28)}'+
-  '#bkg-root .bkg-mhud44{position:absolute;left:12px;top:56px;z-index:26;display:none;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font:bold 12px sans-serif;max-width:260px}#bkg-root .bkg-mhud44 button{margin-left:6px;border:0;border-radius:8px;padding:2px 8px;background:#ff4fd8;color:#fff;font-size:11px;cursor:pointer}'; root.appendChild(st);
+  '#bkg-root .bkg-mhud44{position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:26;display:none;padding:4px 10px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff;font:bold 12px sans-serif;max-width:min(320px,70%);text-align:center}#bkg-root .bkg-mhud44 button{margin-left:6px;border:0;border-radius:8px;padding:2px 8px;background:#ff4fd8;color:#fff;font-size:11px;cursor:pointer}'; root.appendChild(st);
   var pick=$('.bkg-start .bkg-modepick'); if(pick){ var w=document.createElement('div'); w.className='bkg-modes44'; w.innerHTML=Object.keys(MODES44).map(function(k){ return '<button data-mode44="'+k+'">'+MODES44[k].n+'<small>'+MODES44[k].d+'</small></button>'; }).join(''); pick.parentNode.insertBefore(w,pick.nextSibling);
     w.addEventListener('click',function(e){ var b=e.target.closest('[data-mode44]'); if(!b) return; e.stopPropagation(); MODE44.pend=b.dataset.mode44; var c=$('[data-start=creative]'); if(c) c.click(); }); }
   var h=document.createElement('div'); h.className='bkg-mhud44'; root.appendChild(h); h.addEventListener('click',function(e){ var t=e.target.closest('[data-m44]'); if(!t) return; e.stopPropagation(); if(t.dataset.m44==='race') race44Start(); else if(t.dataset.m44==='side') cops44Pick(); }); h.addEventListener('pointerdown',function(e){ e.stopPropagation(); }); })();
@@ -250,7 +251,7 @@ function mode44Init(){ if(MODE44.init||!MODE44.k||!gameOn()) return; MODE44.init
 /* ---------- 警匪城市 ---------- */
 function cops44Pick(){ if(G38.cop||gang()){ mode44Hud(); return; } var P=PP(), L=nearestTowns(P.x,P.z,1)[0], town=L?L.c.name:'本市';
   choice('\uD83D\uDE93 警匪城市：選擇身分','兩條路都能爬到最高：警察可以升到國家安全局局長，黑幫可以做到地下皇帝。',[
-    {l:'\uD83D\uDC6E 當警察',s:'抓通緝犯、平息街頭火拚、立功升官',fn:function(){ G38.cop={r:0,town:town,duty:true,net:[],t0:G38.clock}; G38.lic=G38.lic||{}; G38.lic.police=1; gainClean(20000,'警察到職獎金'); toast('\uD83D\uDC6E 你是 '+town+' 警察局的警員，已經開始值勤'); g38Save(); mode44Hud(); GW44.ev=40; }},
+    {l:'\uD83D\uDC6E 當警察',s:'抓通緝犯、平息街頭火拚、立功升官',fn:function(){ G38.cop={r:0,town:town,duty:true,net:[],t0:G38.clock}; G38.lic=G38.lic||{}; G38.lic.police={s:'ok',t:Math.round(G38.clock)}; gainClean(20000,'警察到職獎金'); toast('\uD83D\uDC6E 你是 '+town+' 警察局的警員，已經開始值勤'); g38Save(); mode44Hud(); GW44.ev=40; }},
     {l:'\uD83D\uDC09 混黑幫',s:'收保護費、搶地盤、和敵對幫派火拚',fn:function(){ G38.gang={nm:GNAMES39[Math.floor(Math.random()*GNAMES39.length)],r:0,jh:0,turf:[],casino:{},biz:0,umbT:0,smug:[],t0:G38.clock}; G38.crew=Math.max(G38.crew||0,3); gainDirty(20000,'入幫紅包'); toast('\uD83D\uDC09 你加入了 '+G38.gang.nm+'，身邊有 3 個小弟'); g38Save(); mode44Hud(); GW44.ev=60; }}]); }
 /* ---------- 白手起家：每塊積木要錢、拆掉退一半、按資產收租 ---------- */
 var PLACE44=0;
@@ -326,3 +327,5 @@ function menu44Reorg(){ if(MENU44.done) return; var M=$('.bkg-menu'); if(!M) ret
 setTimeout(function(){ try{ menu44Reorg(); }catch(e){ bkgErr(e,'menu44'); } },0);
 /* ☁\uFE0F 舊版雲端存檔：主選單入口改到帳號視窗（舊面板仍可從「匯出・匯入・分享碼」打開） */
 var _cloudTick44=cloudTick; cloudTick=function(dt){ if(ACC43.key) return; return _cloudTick44(dt); };
+/* 開始畫面只留一個帳號入口（舊的「登入／註冊（雲端保存進度）」改由新的帳號按鈕取代） */
+setTimeout(function(){ try{ [].slice.call(root.querySelectorAll('.bkg-start .bkg-resume')).forEach(function(b){ if(/登入／註冊（雲端/.test(b.textContent)) b.style.display='none'; }); var fs=root.querySelector('.bkg-start .bkg-fsbtn'), ab=root.querySelector('.bkg-acctbtn43'); if(fs&&ab) fs.parentNode.insertBefore(ab,fs); }catch(e){ bkgErr(e,'acct dup'); } },0);
