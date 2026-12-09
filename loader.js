@@ -19,6 +19,7 @@
   ph.style.cssText='position:relative;width:100%;height:clamp(300px,78vh,780px);border-radius:14px;overflow:hidden;background:radial-gradient(circle at 50% 40%,#2a1450,#0a0618 70%);font-family:system-ui,-apple-system,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#fff';
   ph.innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px">'+
     '<div style="font-size:clamp(26px,6vw,46px);font-weight:900;letter-spacing:3px;color:#ffe6ff;text-shadow:0 0 8px #ff4fd8,0 0 22px #ff4fd8,0 0 40px #7a5cff">積木創作家 3D</div>'+
+    '<div style="font-size:13px;letter-spacing:2px;color:#ffd6f5;opacity:.85;text-shadow:0 0 8px #ff4fd8">🎮 好祥玩遊戲工作室 製作</div>'+
     '<div data-l="msg" style="font-size:14px;opacity:.85">正在載入遊戲模組…</div>'+
     '<div style="width:min(320px,80%);height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden"><div data-l="bar" style="height:100%;width:3%;background:linear-gradient(90deg,#ff4fd8,#7a5cff,#33e1ff);box-shadow:0 0 12px #ff4fd8;transition:width .25s"></div></div>'+
     '<div data-l="sub" style="font-size:12px;opacity:.55;min-height:16px"></div></div>';
